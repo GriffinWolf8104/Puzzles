@@ -481,7 +481,7 @@ button.tb:active{transform:scale(.92)}
 .chrvsum{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;min-height:46px;margin-bottom:8px;align-items:center}.chrvsum>.m{grid-column:1/-1}
 .rvs{display:flex;flex-direction:column;gap:1px;align-items:center;font-size:11px;font-weight:700;padding:5px 2px;border-radius:14px;background:var(--surface);color:var(--muted)}
 .rvs b{font-size:18px}
-.chrvb{display:flex;justify-content:center}
+.chrvb{display:flex;justify-content:center}.evbar{position:relative;width:12px;margin-right:6px;border-radius:6px;background:#2b2a31;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.evbar i{position:absolute;left:0;right:0;bottom:0;background:#eeeae2;transition:height .45s cubic-bezier(.3,.7,.3,1)}.evbar.fl i{bottom:auto;top:0}.evbar.wait{opacity:.55}.chrveval{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:14px;margin:0 0 6px;min-height:20px}.evn{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}.ch960{margin-top:8px}.pzopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.pzopt small{font-weight:500;opacity:.7;font-size:13px}.cfres:disabled{opacity:.5}
 .chrvinfo{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14.5px;padding:6px 2px}
 .chrvinfo .m{color:var(--muted)}
 .rvb{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;color:#fff;flex:none}
@@ -595,7 +595,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
+const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
 const SETS_LEVELS = ['easy', 'normal', 'hard'];
@@ -677,7 +677,7 @@ const T = {
   },
 
   // Settings
-  settings: 'Settings', display: 'Display', theme: 'Theme', sound: 'Sound', music: 'Background music', sfx: 'Sound effects',
+  settings: 'Settings', display: 'Display', theme: 'Theme', sound: 'Sound', music: 'Background music', sfx: 'Sound effects', musicPick: 'Music', musicTune: 'Built-in tune', musicTuneInfo: 'Soft notes made by the app', musicOwn: 'Your music', musicChoose: 'Choose a music file', musicChange: 'Choose a different file', musicDel: 'Remove your music', musicHelp: 'Pick a song from your phone. It plays on a loop when Background music is on, and stays on this device.', musicTooBig: 'That file is too big. Try one under 100 MB.', musicSaveFail: 'Couldn’t save that file on this device.',
   undo: 'Undo', pipRow: 'Room for a video', pipHelp: 'Keeps part of the screen clear for a video playing over the app, so everything stays in reach.', pipOff: 'Off', pipTop: 'Top', pipBottom: 'Bottom', swipeBack: 'Swipe to go back', swipeBackInfo: 'Swipe in from the left edge to go back a page', gameplay: 'Gameplay', timer: 'Timer', markWrong: 'Mark wrong answers', mineAnim: 'Animations', mineAnimInfo: 'Turn off to reveal squares instantly',
   orderRow: 'Puzzle order', orderHelp: 'Drag a puzzle up or down. Changes the order on the home screen and the Dailys page.', orderReset: 'Reset order', moveUp: 'Move up', moveDown: 'Move down',
   homeDailyRow: 'Dailys on home', homeContRow: 'Continue on home', homeHelp: 'Show it as a big banner, a small button at the top, or not at all.', sizeBig: 'Large', sizeSmall: 'Small button', sizeHide: 'Hidden',
@@ -687,6 +687,12 @@ const T = {
   unitRow: 'row', unitCol: 'column', unitBox: 'box', unitPiece: 'piece',
   hKingWrong: 'This king can’t stay here.', hKingOnly: 'This {unit} has only one square left where its king can go. Can you spot it?', unitColour: 'colour',
   hKingLine: 'Every square left in this colour is in the same {unit}, so that {unit}’s king belongs to this colour. The rest of the {unit} can be dotted.',
+  hKingBlock: 'A king on this square would leave no room for a king in the highlighted {unit}. So this square gets a dot.',
+  hKingGroup: 'These {k} colours only have room in the same {k} {units}, so their kings fill those {units}. Everything else in those {units} can be dotted.',
+  hKingGroup2: 'These {k} {units} only have room in the same {k} colours, so those colours’ kings are all in these {units}. The rest of those colours can be dotted.',
+  hKingTry: 'Imagine a king on this square. Follow the kings that are then forced, and the highlighted {unit} ends up with nowhere for its king. So this square gets a dot.',
+  hKingGuess: 'From here, this can’t be worked out by logic alone without trying a square and following it a long way. You may need to guess. Show me places one king for you.',
+  unitRows: 'rows', unitCols: 'columns',
   hKingLine2: 'Every square left in this {unit} is in the same colour, so that colour’s king must be in this {unit}. The rest of the colour can be dotted.',
   hMineFlag: 'This flag isn’t on a mine.', hMineSafe: 'This {n} already has all its mines flagged, so the other squares next to it are safe.', hMineOne: 'This {n} needs one more mine and has only one hidden square next to it, so that square is a mine.', hMineAll: 'This {n} needs {k} more mines and has exactly {k} hidden squares next to it, so they’re all mines.',
   pencilHl: 'Highlight pencil marks', pencilHlInfo: 'Tap a number to circle the same number in your notes', autoDot: 'Auto dots', autoDotInfo: 'Dots every square that can’t have a king once you place one', lives: 'Lives', livesInfo: '3 wrong guesses and the puzzle is over. Starts with your next puzzle.',
@@ -708,7 +714,8 @@ const T = {
 
   // In games
   hint: 'Hint', submit: 'Submit', shuffleCards: 'Shuffle', pencil: 'Pencil', zoom: 'Zoom', dig: 'Dig', flag: 'Flag', check: 'Check', share: 'Share',
-  kingsTip: 'Tap for a dot · double tap for a king',
+  kingsTip: 'Tap for a dot · double tap for a king', kingsTipSwipe: 'Tap or swipe for dots · double tap for a king',
+  kingsSwipe: 'Swipe to dot', kingsSwipeInfo: 'Drag across squares to dot them all. Start on a dot to clear dots instead.',
   rightSpot: 'right spot', wrongSpot: 'wrong spot',
   towersColours: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'cyan'],
   status: {
@@ -796,6 +803,11 @@ const T = {
   chHintMate: 'There’s a checkmate here. It starts with your {piece}.', chHintTake: 'You can win something with your {piece}.', chHintPiece: 'A good move starts with your {piece}.',
   chPuzzleName: 'Chess puzzle', chWhite: 'White', chBlack: 'Black', chPzDone: 'Solved!',
   chMate1: '{who} to move: checkmate in 1', chMateN: '{who} to move: checkmate in {n}', chBestN: '{who} to move: find the best {n} moves', chBest1: '{who} to move: find the best move',
+  c960: 'Chess960', chStd: 'Standard', c960Info: 'Bot games and games on one phone start with the back row shuffled. Castling still puts the king on the c or g file: tap the rook or that square.',
+  chResignBody: 'The {lv} bot wins this one.',
+  cfDraw: 'Offer draw', cfDrawSent: 'Draw offered', cfDrawOffer: 'Your friend offers a draw', cfDrawOfferBody: 'If you accept, the game ends as a draw.', cfDrawAccept: 'Accept draw', cfDrawDecline: 'Keep playing', cfDrawAgreed: 'You agreed to a draw.', cfDrawNo: 'Your friend wants to keep playing', cfDrawGone: 'That draw offer is no longer open',
+  pzEnds: 'Puzzle goal', pzEndsInfo: 'What a puzzle tells you before you start', pzModes: { full: ['Original', 'White to move: checkmate in 2'], ends: ['Ends in', 'White to move · ends in checkmate'], off: ['Nothing', 'White to move'] }, pzEndsMate: '{who} to move · ends in checkmate', pzEndsWin: '{who} to move · ends in a winning position', pzToMove: '{who} to move', pzHelpPlain: 'Find the best moves.',
+  evEqual: 'The position is equal', evSlight: '{s} is slightly better', evBetter: '{s} is better', evWin: '{s} is winning', evMate: '{s} can force checkmate', evDone: '{s} won by checkmate', evWait: 'Working out who is winning…', evYou: '{s} (you)',
   chPzKeep: 'Good. Keep going.', chPzMateHelp: 'Find the moves that checkmate.', chPzBestHelp: 'One line wins clearly. Find it.', chMisses: '{n} missed',
   chPzWrong: 'Not that one. Try again.', chPzRight: 'Correct!', chPzNoUndo: 'No undo in puzzles. Just try another move.', chPzHint: 'Start with your {piece}.',
   chFriend: 'Friend', chFriendInfo: 'Play someone on their own phone with a code', chSoon: 'Coming next', chFriendSoon: 'Playing a friend is coming in the next update',
@@ -899,8 +911,24 @@ const sfx = {
   win() { if (S.sfx) [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 0.06, 'triangle', i * 0.09)); },
   boom() { if (S.sfx) { tone(110, 0.5, 0.09, 'sawtooth'); tone(80, 0.6, 0.08, 'square', 0.05); } },
 };
+/* Your own music: one file kept on this device (IndexedDB), played on a loop instead of the built-in tune */
+const musicDB = {
+  open() { return new Promise((res, rej) => { const q = indexedDB.open('puzzles-music', 1); q.onupgradeneeded = () => q.result.createObjectStore('m'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async get() { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('m').objectStore('m').get('track'); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } },
+  async set(v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('m', 'readwrite'); if (v) t.objectStore('m').put(v, 'track'); else t.objectStore('m').delete('track'); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+};
+let musicEl = null, musicUrl = '';
+// get the file ready early, so it can start straight away on the first tap (phones only allow sound after a tap)
+function prepOwnMusic(v) {
+  if (musicEl) { musicEl.pause(); musicEl = null; } if (musicUrl) { URL.revokeObjectURL(musicUrl); musicUrl = ''; }
+  if (!v || !v.blob) return;
+  musicUrl = URL.createObjectURL(v.blob); musicEl = new Audio(musicUrl); musicEl.loop = true; musicEl.volume = .55; musicEl.preload = 'auto';
+}
+musicDB.get().then(v => { prepOwnMusic(v); if (v && S.music && S.musicOwn && musicTimer === 'own') musicEl.play().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (!musicEl || musicTimer !== 'own') return; if (document.hidden) musicEl.pause(); else musicEl.play().catch(() => {}); });
 function startMusic() {
   if (musicTimer || !S.music) return;
+  if (S.musicOwn && S.musicName) { musicTimer = 'own'; if (musicEl) musicEl.play().catch(() => {}); return; }
   const scale = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
   let step = 0;
   musicTimer = setInterval(() => {
@@ -909,7 +937,8 @@ function startMusic() {
     if (step++ % 4 === 0) tone(scale[rnd(4)] / 2, 2.6, 0.02, 'sine');
   }, 700);
 }
-function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+function stopMusic() { if (musicTimer !== 'own') clearInterval(musicTimer); musicTimer = null; if (musicEl) musicEl.pause(); }
+const restartMusic = () => { stopMusic(); if (S.music) startMusic(); };
 app.addEventListener('pointerdown', () => { if (S.music) startMusic(); }, { once: true });
 
 /* ---------- icons & art ---------- */
@@ -1217,7 +1246,7 @@ SCREENS.landing = scr => {
       ${isSd || isCh ? `<div class="sub">${GAMES[game].name}</div>` : ''}
       <h1>${name}</h1>
       <button class="chip" data-a="diff"><span class="dl"></span>${I.chev}</button>
-      ${isCh ? `<div class="seg chside" aria-label="${T.chSide}">${[['w', T.chSideW], ['r', T.chSideR], ['b', T.chSideB]].map(([k, l]) => `<button data-side="${k}">${l}</button>`).join('')}</div><button class="chip ckchip" data-ckopen><span class="ckl"></span>${I.chev}</button>` : ''}
+      ${isCh ? `<div class="seg chside" aria-label="${T.chSide}">${[['w', T.chSideW], ['r', T.chSideR], ['b', T.chSideB]].map(([k, l]) => `<button data-side="${k}">${l}</button>`).join('')}</div><button class="chip ckchip" data-ckopen><span class="ckl"></span>${I.chev}</button><div class="seg chside ch960">${[['0', T.chStd], ['1', T.c960]].map(([k, l]) => `<button data-c960="${k}">${l}</button>`).join('')}</div>` : ''}
     </div>
     <div class="btns">
       <button class="btn primary" data-a="cont" hidden></button>
@@ -1232,12 +1261,14 @@ SCREENS.landing = scr => {
     if (sv) cont.innerHTML = `${T.continueGame}<span class="bsub">${DLABEL[sv.d]}${S.timer ? ' · ' + fmt(sv.t) : ''}</span>`;
     play.textContent = sv ? T.newGame : T.play; play.className = 'btn ' + (sv ? 'outline' : 'primary');
     $$('[data-side]', scr.el).forEach(b => b.classList.toggle('on', b.dataset.side === S.chessSide));
+    $$('[data-c960]', scr.el).forEach(b => b.classList.toggle('on', (b.dataset.c960 === '1') === !!S.chess960));
     const ckl = $('.ckl', scr.el); if (ckl) ckl.textContent = ckChip();
   };
   scr.refresh();
   scr.el.addEventListener('click', e => {
     const sd = e.target.closest('[data-side]'); if (sd) { S.chessSide = sd.dataset.side; save(); sfx.tap(); scr.refresh(); return; }
     if (e.target.closest('[data-ckopen]')) return clockSheet(() => scr.refresh());
+    const c9 = e.target.closest('[data-c960]'); if (c9) { S.chess960 = c9.dataset.c960 === '1'; save(); sfx.tap(); scr.refresh(); return; }
     const a = e.target.closest('[data-a]'); if (!a) return;
     const act = a.dataset.a;
     if (act === 'play') push('game', { game, variant });
@@ -1650,7 +1681,7 @@ SCREENS.history = scr => {
     const x = store.get('history', []).find(y => String(y.id) === r.dataset.id); if (!x) return;
     sheet(`<h2>${gname(x.g, x.v)}</h2><p class="m">${DLABEL[x.d] || ''} · ${x.r === 'win' ? (S.timer ? fill(T.solvedIn, { time: fmt(x.t) }) : T.solved) + (BY_TRIES.has(x.g) && x.a ? ' · ' + triesText(x.a) : '') : T.notSolved} · ${dayName(x.at)} ${clock(x.at)}</p>
       <div class="btns">${x.g === 'chess' && x.v !== 'puzzle' ? `<button class="btn primary" data-rv>${T.chReview}</button>` : ''}${x.v === 'friend' ? '' : `<button class="btn ${x.g === 'chess' && !x.v ? 'outline' : 'primary'}" data-p>${T.playAgain}</button>`}<button class="btn outline" data-s>${T.shareCode}</button><button class="btn ghost" data-x>${T.close}</button></div>`, (el, close) => {
-      const rv = $('[data-rv]', el); if (rv) rv.onclick = () => { const c = unpackCode(x.c); close(); if (c && c.p.mv) push('chessreview', { moves: c.p.mv, col: c.p.col }); };
+      const rv = $('[data-rv]', el); if (rv) rv.onclick = () => { const c = unpackCode(x.c); close(); if (c && c.p.mv) push('chessreview', { moves: c.p.mv, col: c.p.col, sp: c.p.sp }); };
       const pa = $('[data-p]', el); if (pa) pa.onclick = () => { const c = unpackCode(x.c); close(); if (c) push('game', { game: x.g, variant: x.v || undefined, diff: x.d, imported: c.p }); };
       $('[data-s]', el).onclick = () => { close(); setTimeout(() => openShare(x.c), 350); };
       $('[data-x]', el).onclick = close;
@@ -1660,20 +1691,43 @@ SCREENS.history = scr => {
 };
 
 /* ---------- SETTINGS ---------- */
+function musicSheet(done) {
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  const own = S.musicOwn && S.musicName;
+  sheet(`<h2>${T.musicPick}</h2><p class="m">${T.musicHelp}</p><div class="cklist">
+    <button class="ckopt wide pzopt${own ? '' : ' on'}" data-mu="tune"><b>${T.musicTune}</b><small>${T.musicTuneInfo}</small></button>
+    ${S.musicName ? `<button class="ckopt wide pzopt${own ? ' on' : ''}" data-mu="own"><b>${T.musicOwn}</b><small>${esc(S.musicName)}</small></button>` : ''}</div>
+    <div class="btns"><label class="btn ${S.musicName ? 'outline' : 'primary'}">${S.musicName ? T.musicChange : T.musicChoose}<input type="file" accept="audio/*" hidden></label>${S.musicName ? `<button class="btn ghost" data-mu="del">${T.musicDel}</button>` : ''}</div>`, (el, close) => {
+    const fin = () => { save(); restartMusic(); close(); if (done) done(); };
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('[data-mu]'); if (!b) return; sfx.tap();
+      if (b.dataset.mu === 'tune') { S.musicOwn = false; fin(); }
+      if (b.dataset.mu === 'own') { S.musicOwn = true; S.music = true; fin(); }
+      if (b.dataset.mu === 'del') { try { await musicDB.set(null); } catch (err) {} prepOwnMusic(null); S.musicOwn = false; S.musicName = ''; fin(); }
+    });
+    $('input[type=file]', el).addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 100 * 1024 * 1024) return toast(T.musicTooBig);
+      try { await musicDB.set({ name: f.name, blob: f }); } catch (err) { return toast(T.musicSaveFail); }
+      prepOwnMusic({ blob: f }); S.musicName = f.name.replace(/\.[a-z0-9]+$/i, ''); S.musicOwn = true; S.music = true; fin();
+    });
+  });
+}
 SCREENS.settings = scr => {
   const sw = (k, label, info) => `<label class="row"><span class="lab">${label}${info ? `<small>${info}</small>` : ''}</span><input type="checkbox" class="sw" id="sw-${k}" data-k="${k}"></label>`;
-  const dRow = g => `<div class="glabel">${GAMES[g].name}</div><div class="group"><button class="row" data-d="${g}"><span class="lab">${T.difficultyTitle}</span><span class="val" data-dv="${g}"></span>${I.chev}</button>${g === 'mines' ? sw('allow5050', T.allow5050, T.allow5050Info) + sw('mineAnim', T.mineAnim, T.mineAnimInfo) + sw('mineHold', T.mineHold, T.mineHoldInfo) : ''}${COLOR_GAMES[g] ? `<button class="row" data-cols="${g}"><span class="lab">${T.coloursTitle}</span><span class="val scols" data-cv="${g}"></span>${I.chev}</button>` : ''}${g === 'sudoku' ? sw('pencilHl', T.pencilHl, T.pencilHlInfo) : ''}${g === 'kings' ? sw('autoDot', T.autoDot, T.autoDotInfo) + sw('livesKings', T.lives, T.livesInfo) : ''}${g === 'sets' ? sw('livesSets', T.lives, T.livesInfo) : ''}${g === 'chess' ? `<button class="row" data-pcs><span class="lab">${T.chPieces}</span><span class="val" id="pcsVal"></span>${I.chev}</button><button class="row" data-ckrow><span class="lab">${T.ckTitle}</span><span class="val" id="ckVal"></span>${I.chev}</button>` + sw('chessUndo', T.chUndo, T.chUndoInfo) + sw('chessTurn', T.chTurn, T.chTurnInfo) + sw('chessPremove', T.chPre, T.chPreInfo) + sw('chessPzWhy', T.pzWhySet, T.pzWhySetInfo) + sw('chessEasy', T.chEasy, T.chEasyInfo) : ''}</div>`;
+  const dRow = g => `<div class="glabel">${GAMES[g].name}</div><div class="group"><button class="row" data-d="${g}"><span class="lab">${T.difficultyTitle}</span><span class="val" data-dv="${g}"></span>${I.chev}</button>${g === 'mines' ? sw('allow5050', T.allow5050, T.allow5050Info) + sw('mineAnim', T.mineAnim, T.mineAnimInfo) + sw('mineHold', T.mineHold, T.mineHoldInfo) : ''}${COLOR_GAMES[g] ? `<button class="row" data-cols="${g}"><span class="lab">${T.coloursTitle}</span><span class="val scols" data-cv="${g}"></span>${I.chev}</button>` : ''}${g === 'sudoku' ? sw('pencilHl', T.pencilHl, T.pencilHlInfo) : ''}${g === 'kings' ? sw('autoDot', T.autoDot, T.autoDotInfo) + sw('kingsSwipe', T.kingsSwipe, T.kingsSwipeInfo) + sw('livesKings', T.lives, T.livesInfo) : ''}${g === 'sets' ? sw('livesSets', T.lives, T.livesInfo) : ''}${g === 'chess' ? `<button class="row" data-pcs><span class="lab">${T.chPieces}</span><span class="val" id="pcsVal"></span>${I.chev}</button><button class="row" data-ckrow><span class="lab">${T.ckTitle}</span><span class="val" id="ckVal"></span>${I.chev}</button>` + sw('chess960', T.c960, T.c960Info) + sw('chessUndo', T.chUndo, T.chUndoInfo) + sw('chessTurn', T.chTurn, T.chTurnInfo) + sw('chessPremove', T.chPre, T.chPreInfo) + sw('chessPzWhy', T.pzWhySet, T.pzWhySetInfo)  + `<button class="row" data-pztext><span class="lab">${T.pzEnds}<small>${T.pzEndsInfo}</small></span><span class="val" id="pzTextVal"></span>${I.chev}</button>` + sw('chessEasy', T.chEasy, T.chEasyInfo) : ''}</div>`;
   scr.el.innerHTML = `${bar(btnBack)}<div class="scroll"><div class="h1">${T.settings}</div>
     <div class="glabel">${T.display}</div><div class="group"><button class="row" data-go="theme"><span class="lab">${T.theme}</span><span class="val" id="themeVal"></span>${I.chev}</button><button class="row" data-pip><span class="lab">${T.pipRow}</span><span class="val" id="pipVal"></span>${I.chev}</button>
       <button class="row" data-order><span class="lab">${T.orderRow}</span>${I.chev}</button>
       <button class="row" data-hs="homeDaily"><span class="lab">${T.homeDailyRow}</span><span class="val" data-hv="homeDaily"></span>${I.chev}</button>
       <button class="row" data-hs="homeCont"><span class="lab">${T.homeContRow}</span><span class="val" data-hv="homeCont"></span>${I.chev}</button></div>
-    <div class="glabel">${T.sound}</div><div class="group">${sw('music', T.music)}${sw('sfx', T.sfx)}</div>
+    <div class="glabel">${T.sound}</div><div class="group"><button class="row" data-mus><span class="lab">${T.musicPick}</span><span class="val" id="musVal"></span>${I.chev}</button>${sw('music', T.music)}${sw('sfx', T.sfx)}</div>
     <div class="glabel">${T.gameplay}</div><div class="group">${sw('timer', T.timer)}${sw('markWrong', T.markWrong)}${sw('swipeBack', T.swipeBack, T.swipeBackInfo)}</div>
     <div class="glabel">${T.dailys}</div><div class="group"><button class="row" data-dlv><span class="lab">${T.dailyLevelRow}</span><span class="val" id="dlvVal"></span>${I.chev}</button></div>
     ${lbOn() ? `<div class="glabel">${T.leaderboard}</div><div class="group"><button class="row" data-name><span class="lab">${T.lbNameRow}</span><span class="val" id="nameVal"></span>${I.chev}</button></div>` : ''}
     ${['sudoku', 'kings', 'mines', 'atoms', 'towers', 'sets', 'chess'].map(dRow).join('')}
     <p class="note">${T.savedNote}</p></div>`;
+  $$('.group', scr.el).forEach(g => [...g.children].filter(c => c.tagName === 'BUTTON').reverse().forEach(c => g.prepend(c)));
   scr.refresh = () => {
     $('#themeVal', scr.el).textContent = S.theme === 'love' ? T.loveName : S.theme === 'custom' ? T.customTheme : `${S.theme === 'dark' ? T.dark : T.light} · ${S.accent === 'custom' ? T.customAccent : T.accents[S.accent]}`;
     $('#pipVal', scr.el).textContent = { '': T.pipOff, top: T.pipTop, bottom: T.pipBottom }[S.pip];
@@ -1683,7 +1737,9 @@ SCREENS.settings = scr => {
     const nv = $('#nameVal', scr.el); if (nv) nv.textContent = S.playerName || T.lbNameNone;
     $('#pcsVal', scr.el).textContent = { normal: T.chSetNormal, wizards: T.chSetWizards, cats: T.chSetCats }[S.chessSet] || T.chSetNormal;
     const ckv = $('#ckVal', scr.el); if (ckv) ckv.textContent = clockName(S.chessClock);
+    const pzv = $('#pzTextVal', scr.el); if (pzv) pzv.textContent = T.pzModes[pzMode()][0];
     $('#dlvVal', scr.el).textContent = S.dailyLevel ? DLABEL[S.dailyLevel] : T.noPref;
+    $('#musVal', scr.el).textContent = S.musicOwn && S.musicName ? S.musicName : T.musicTune;
     $$('[data-cv]', scr.el).forEach(v => v.innerHTML = range(Math.min(4, COLOR_GAMES[v.dataset.cv].n)).map(i => `<i style="background:${gameColour(v.dataset.cv, i)}"></i>`).join(''));
   };
   scr.refresh();
@@ -1701,6 +1757,8 @@ SCREENS.settings = scr => {
     if (e.target.closest('[data-order]')) push('order');
     if (e.target.closest('[data-pcs]')) push('chesspieces');
     if (e.target.closest('[data-ckrow]')) clockSheet(scr.refresh);
+    if (e.target.closest('[data-pztext]')) pzTextSheet(scr.refresh);
+    if (e.target.closest('[data-mus]')) musicSheet(scr.refresh);
     const hs = e.target.closest('[data-hs]'); if (hs) pickOne(T[hs.dataset.hs + 'Row'], T.homeHelp, HOME_SIZES, hs.dataset.hs, scr.refresh);
     const cg = e.target.closest('[data-cols]'); if (cg) push('colours', { game: cg.dataset.cols });
   });
@@ -2065,7 +2123,7 @@ const CH = (() => {
   // castling rights lost when a piece leaves or lands on these squares
   const CMASK = Array(64).fill(15); CMASK[56] = 13; CMASK[63] = 14; CMASK[60] = 12; CMASK[0] = 7; CMASK[7] = 11; CMASK[4] = 3;
 
-  function fromFEN(fen) {
+  function fromFEN(fen, c9) {
     const [pos, side, cas, ep, half, full] = fen.trim().split(/\s+/);
     const b = Array(64).fill(0); let s = 0;
     for (const ch of pos) {
@@ -2075,6 +2133,7 @@ const CH = (() => {
     }
     const st = { b, turn: side === 'b' ? BLACK : 0, castle: (cas.includes('K') ? 1 : 0) | (cas.includes('Q') ? 2 : 0) | (cas.includes('k') ? 4 : 0) | (cas.includes('q') ? 8 : 0),
       ep: ep && ep !== '-' ? sqOf(ep) : -1, half: +half || 0, full: +full || 1, hist: [], keys: [] };
+    if (c9) { st.c960 = c9; st.cm = cmask960(c9); }
     st.h = hashOf(st); return st;
   }
   function toFEN(st) {
@@ -2088,6 +2147,40 @@ const CH = (() => {
     if (st.turn) h ^= ZSIDE; h ^= ZC[st.castle]; if (st.ep >= 0) h ^= ZEP[st.ep & 7]; return h >>> 0;
   }
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  /* Chess960: the back row in one of 960 orders (number 518 is the normal one). Bishops on opposite colours, king between the rooks. */
+  function pos960(n) {
+    const r = Array(8).fill(''), free = () => r.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+    r[[1, 3, 5, 7][n % 4]] = 'B'; n = Math.floor(n / 4);
+    r[[0, 2, 4, 6][n % 4]] = 'B'; n = Math.floor(n / 4);
+    r[free()[n % 6]] = 'Q'; n = Math.floor(n / 6);
+    const kn = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]][n], f = free();
+    r[f[kn[0]]] = 'N'; r[f[kn[1]]] = 'N';
+    const g = free(); r[g[0]] = 'R'; r[g[1]] = 'K'; r[g[2]] = 'R';
+    return r.join('');
+  }
+  // castling rights lost when a piece leaves or lands on these squares, for a 960 start
+  function cmask960(c) { const m = Array(64).fill(15); m[56 + c.kf] = 12; m[c.kf] = 3; m[56 + c.rk] = 14; m[56 + c.rq] = 13; m[c.rk] = 11; m[c.rq] = 7; return m; }
+  function startPos(sp) {
+    if (sp == null) return fromFEN(START);
+    const row = pos960(sp);
+    return fromFEN(`${row.toLowerCase()}/pppppppp/8/8/8/8/PPPPPPPP/${row} w KQkq - 0 1`, { kf: row.indexOf('K'), rq: row.indexOf('R'), rk: row.lastIndexOf('R') });
+  }
+  const rnd960 = () => { let n; do n = Math.floor(Math.random() * 960); while (n === 518); return n; };
+  // where the king and rook start and end when castling (in 960 a castle is written as the king taking its own rook)
+  function castleSq(st, f, t) { const rank = f & 56, ks = t > f; return [st.c960 ? t : ks ? t + 1 : t - 2, rank + (ks ? 6 : 2), rank + (ks ? 5 : 3)]; }
+  const kingTo = m => mFlag(m) === 2 ? (mFrom(m) & 56) + (mTo(m) > mFrom(m) ? 6 : 2) : mTo(m);
+  function castle960(st, sq, me, them, out) {
+    const b = st.b, C = st.c960, rank = me ? 0 : 56;
+    if (sq !== rank + C.kf || attacked(b, sq, them)) return;
+    for (const [bit, rf, kd, rd] of [[me ? 4 : 1, C.rk, 6, 5], [me ? 8 : 2, C.rq, 2, 3]]) {
+      const rs = rank + rf; if (!(st.castle & bit) || b[rs] !== ROOK + me) continue;
+      const kD = rank + kd, rD = rank + rd, lo = Math.min(sq, kD, rs, rD), hi = Math.max(sq, kD, rs, rD);
+      let ok = true;
+      for (let x = lo; x <= hi && ok; x++) if (b[x] && x !== sq && x !== rs) ok = false;
+      for (let x = Math.min(sq, kD); x <= Math.max(sq, kD) && ok; x++) if (attacked(b, x, them)) ok = false;
+      if (ok) out.push(mv(sq, rs, 0, 2));
+    }
+  }
 
   function attacked(b, sq, by) {   // is sq attacked by colour `by`?
     const s = TO120[sq];
@@ -2132,7 +2225,8 @@ const CH = (() => {
           if (!SLIDES[t]) break; x += d;
         }
       }
-      if (t === KING && !capsOnly) {
+      if (t === KING && !capsOnly && st.c960) castle960(st, sq, me, them, out);
+      else if (t === KING && !capsOnly) {
         const home = me ? 4 : 60;
         if (sq === home && !attacked(b, home, them)) {
           if (st.castle & (me ? 4 : 1) && !b[home + 1] && !b[home + 2] && b[home + 3] === ROOK + me && !attacked(b, home + 1, them) && !attacked(b, home + 2, them)) out.push(mv(sq, home + 2, 0, 2));
@@ -2144,7 +2238,7 @@ const CH = (() => {
   }
   function make(st, m) {
     const b = st.b, f = mFrom(m), t = mTo(m), pr = mPromo(m), fl = mFlag(m), p = b[f], me = st.turn;
-    let cap = b[t], capSq = t;
+    let cap = fl === 2 ? 0 : b[t], capSq = t;
     if (fl === 1) { capSq = t + (me ? -8 : 8); cap = b[capSq]; }
     st.hist.push({ m, cap, castle: st.castle, ep: st.ep, half: st.half, h: st.h });
     st.keys.push(st.h);
@@ -2152,10 +2246,9 @@ const CH = (() => {
     if (st.ep >= 0) h ^= ZEP[st.ep & 7];
     h ^= ZC[st.castle];
     if (cap) { b[capSq] = 0; h ^= ZP[cap][capSq]; }
-    b[f] = 0; h ^= ZP[p][f];
-    const np = pr ? pr + me : p; b[t] = np; h ^= ZP[np][t];
-    if (fl === 2) { const [rf, rt] = t > f ? [t + 1, t - 1] : [t - 2, t + 1]; const r = b[rf]; b[rf] = 0; b[rt] = r; h ^= ZP[r][rf] ^ ZP[r][rt]; }
-    st.castle &= CMASK[f] & CMASK[t];
+    if (fl === 2) { const [rs, kD, rD] = castleSq(st, f, t), r = b[rs]; b[f] = 0; b[rs] = 0; b[kD] = p; b[rD] = r; h ^= ZP[p][f] ^ ZP[r][rs] ^ ZP[p][kD] ^ ZP[r][rD]; }
+    else { b[f] = 0; h ^= ZP[p][f]; const np = pr ? pr + me : p; b[t] = np; h ^= ZP[np][t]; }
+    const cm = st.cm || CMASK; st.castle &= cm[f] & cm[t];
     st.ep = fl === 3 ? (f + t) >> 1 : -1;
     if (st.ep >= 0) h ^= ZEP[st.ep & 7];
     h ^= ZC[st.castle];
@@ -2168,9 +2261,11 @@ const CH = (() => {
     const b = st.b, m = u.m, f = mFrom(m), t = mTo(m), pr = mPromo(m), fl = mFlag(m);
     st.turn ^= BLACK; const me = st.turn;
     if (me) st.full--;
-    b[f] = pr ? PAWN + me : b[t]; b[t] = 0;
-    if (fl === 1) b[t + (me ? -8 : 8)] = u.cap; else if (u.cap) b[t] = u.cap;
-    if (fl === 2) { const [rf, rt] = t > f ? [t + 1, t - 1] : [t - 2, t + 1]; b[rf] = b[rt]; b[rt] = 0; }
+    if (fl === 2) { const [rs, kD, rD] = castleSq(st, f, t), k = b[kD], r = b[rD]; b[kD] = 0; b[rD] = 0; b[f] = k; b[rs] = r; }
+    else {
+      b[f] = pr ? PAWN + me : b[t]; b[t] = 0;
+      if (fl === 1) b[t + (me ? -8 : 8)] = u.cap; else if (u.cap) b[t] = u.cap;
+    }
     st.castle = u.castle; st.ep = u.ep; st.half = u.half; st.h = u.h;
   }
   function legal(st) {
@@ -2298,7 +2393,7 @@ const CH = (() => {
     return out.sort((a, b) => b.v - a.v);
   }
   return { PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KING, BLACK, type, colour, START, fromFEN, toFEN, legal, make, unmake, status, san, uci, fromUci, inCheck, search, rootScores, evaluate,
-    mFrom, mTo, mPromo, mFlag, sqName, sqOf, kingSq, MATE, attacked };
+    mFrom, mTo, mPromo, mFlag, sqName, sqOf, kingSq, MATE, attacked, startPos, rnd960, kingTo };
 })();
 
 
@@ -2406,7 +2501,7 @@ function drawChess(el, st, o = {}) {
     ar.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}"/><path d="M${h(.3, 0)}L${h(-.12, -.28)}L${h(-.12, .28)}z"/>`;
   } else ar.innerHTML = '';
 }
-const lastOf = st => { const h = st.hist[st.hist.length - 1]; return h ? [CH.mFrom(h.m), CH.mTo(h.m)] : []; };
+const lastOf = st => { const h = st.hist[st.hist.length - 1]; return h ? [CH.mFrom(h.m), CH.kingTo(h.m)] : []; };
 const checkSq = st => CH.inCheck(st) ? CH.kingSq(st.b, st.turn) : -1;
 // Pieces each side has taken, worked out from what's left on the board
 function capturedHTML(st, col) {
@@ -2425,7 +2520,7 @@ function askPromo(opts, col, done) {
 function chessInput(board, canMove, getState, getCol, onMove, redraw, canPre) {
   const ui = { sel: -1, dots: [], pre: [] };
   const preOn = () => !!(canPre && S.chessPremove && !canMove() && canPre());
-  const myTurnFEN = st => { const f = CH.toFEN(st).split(' '), t = getCol() ? 'b' : 'w'; if (f[1] !== t) { f[1] = t; f[3] = '-'; } return CH.fromFEN(f.join(' ')); };
+  const myTurnFEN = st => { const f = CH.toFEN(st).split(' '), t = getCol() ? 'b' : 'w'; if (f[1] !== t) { f[1] = t; f[3] = '-'; } return CH.fromFEN(f.join(' '), st.c960); };
   // Premoves: the board as it will look after your queued moves, with you to move
   ui.view = () => {
     const st = getState(); if (!ui.pre.length && st.turn === getCol()) return st;
@@ -2436,11 +2531,13 @@ function chessInput(board, canMove, getState, getCol, onMove, redraw, canPre) {
   ui.shown = () => ui.pre.length && getState().turn !== getCol() ? ui.view() : getState();
   ui.preSq = () => ui.pre.flatMap(u => [CH.sqOf(u.slice(0, 2)), CH.sqOf(u.slice(2, 4))]);
   const cur = () => preOn() ? ui.view() : getState();
-  const pick = s => { const st = cur(); ui.sel = s; ui.moves = CH.legal(st).filter(m => CH.mFrom(m) === s); ui.dots = ui.moves.map(m => CH.mTo(m)); };
+  const pick = s => { const st = cur(); ui.sel = s; ui.moves = CH.legal(st).filter(m => CH.mFrom(m) === s); ui.dots = ui.moves.flatMap(m => CH.mFlag(m) === 2 && CH.kingTo(m) !== s ? [CH.mTo(m), CH.kingTo(m)] : [CH.mTo(m)]); };
   const clear = () => { ui.sel = -1; ui.dots = []; ui.moves = []; };
   const cancelPre = () => { if (ui.pre.length) { ui.pre = []; sfx.soft(); } };
   const tryTo = s => {
-    const opts = (ui.moves || []).filter(m => CH.mTo(m) === s); if (!opts.length) return false;
+    let opts = (ui.moves || []).filter(m => CH.mTo(m) === s);
+    if (!opts.length) opts = (ui.moves || []).filter(m => CH.mFlag(m) === 2 && CH.kingTo(m) === s && CH.mFrom(m) !== s);
+    if (!opts.length) return false;
     if (preOn()) { const m = opts.find(o => (CH.mPromo(o) & 7) === CH.QUEEN) || opts[0]; ui.pre.push(CH.uci(m)); clear(); redraw(); return true; }
     clear(); if (dragging) board._noAnim = true; if (opts.length > 1) askPromo(opts, getCol(), m => { onMove(m); }); else onMove(opts[0]);
     return true;
@@ -2496,6 +2593,13 @@ function drawPlay(board, st, ui, o) {
 /* Tournament clocks. Keys are "minutes+increment"; the increment is added to your clock after each of your moves. */
 const CLOCK_SETS = [['bullet', ['1+0', '1+1', '2+1']], ['blitz', ['3+0', '3+2', '5+0']], ['rapid', ['10+0', '15+10', '20+0']], ['classical', ['25+0', '60+0', '90+0']]];
 const clockName = k => { if (!k) return T.ckNone; const [m, i] = k.split('+'); return +i ? fill(T.ckInc, { m, i }) : fill(T.ckMin, { m }); };
+// What a chess puzzle says about its goal: 'full' (checkmate in 2), 'ends' (ends in checkmate) or 'off' (only whose move it is)
+const pzMode = () => S.chessPzText || (S.chessPzEnds === false ? 'off' : 'ends');
+function pzTextSheet(done) {
+  sheet(`<h2>${T.pzEnds}</h2><div class="cklist">${['full', 'ends', 'off'].map(k => `<button class="ckopt wide pzopt${pzMode() === k ? ' on' : ''}" data-pzm="${k}"><b>${T.pzModes[k][0]}</b><small>${T.pzModes[k][1]}</small></button>`).join('')}</div>`, (el, close) => {
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pzm]'); if (!b) return; S.chessPzText = b.dataset.pzm; save(); sfx.tap(); close(); if (done) done(); });
+  });
+}
 function clockSheet(done) {
   sheet(`<h2>${T.ckTitle}</h2><div class="cklist"><button class="ckopt wide${!S.chessClock ? ' on' : ''}" data-ck="">${T.ckNone}</button>${CLOCK_SETS.map(([g, ks]) => `<div class="ckg"><b>${T.ckGroups[g]}</b><div class="ckrow">${ks.map(k => `<button class="ckopt${S.chessClock === k ? ' on' : ''}" data-ck="${k}">${clockName(k)}</button>`).join('')}</div></div>`).join('')}</div>`, (el, close) => {
     el.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; S.chessClock = b.dataset.ck; save(); sfx.tap(); close(); if (done) done(); });
@@ -2564,14 +2668,19 @@ function chessBot(ctx) {
   const lv = CHESS_IDS.includes(ctx.diff) ? ctx.diff : DEF.diff.chess;
   const side = S.chessSide === 'w' ? 0 : S.chessSide === 'b' ? CH.BLACK : (Math.random() < .5 ? 0 : CH.BLACK);
   const col = ctx.restore ? ctx.restore.col : ctx.imported && ctx.imported.col != null ? ctx.imported.col : side;
-  const st = CH.fromFEN(CH.START), moves = [];
+  const sp = ctx.restore ? ctx.restore.sp ?? null : ctx.imported ? ctx.imported.sp ?? null : S.chess960 ? CH.rnd960() : null;
+  const st = CH.startPos(sp), moves = [];
   if (ctx.restore) for (const u of ctx.restore.moves) { const m = CH.fromUci(st, u); if (!m) break; CH.make(st, m); moves.push(u); }
   let thinking = false, over = !!CH.status(st);
   const ckKey = ctx.restore ? ctx.restore.ck || '' : S.chessClock || '', meI = sideIx(col);
   const board = chessBoard(); ctx.wrap.appendChild(board);
   const fit = ctx.fit(board, 1);
-  ctx.extra.innerHTML = '<div class="chclk"></div><div class="chcapw"></div>';
+  ctx.extra.innerHTML = `<div class="chclk"></div><div class="chcapw"></div><div class="cfbar"><button class="btn ghost cfres" data-res>${T.cfResign}</button></div>`;
   const capEl = $('.chcapw', ctx.extra);
+  $('[data-res]', ctx.extra).onclick = () => { if (over) return; sheet(`<h2>${T.cfResignAsk}</h2><div class="btns"><button class="btn primary" data-y>${T.cfResign}</button><button class="btn ghost" data-x>${T.cancel}</button></div>`, (el, close) => {
+    $('[data-x]', el).onclick = close;
+    $('[data-y]', el).onclick = () => { close(); if (over) return; over = true; thinking = false; ui.pre = []; if (clock) clock.stop(); render(); setTimeout(() => ctx.end(T.cfYouResigned, `<p class="m">${fill(T.chResignBody, { lv: DLABEL[lv] })}</p>`), 200); };
+  }); };
   const clock = ckKey ? chessClock(ckKey, { el: $('.chclk', ctx.extra), names: meI ? [T.ckBot, T.ckYou] : [T.ckYou, T.ckBot], order: [meI ^ 1, meI], onFlag: timeUp }) : null;
   if (clock && ctx.restore && ctx.restore.ct) { clock.t = ctx.restore.ct.slice(); clock.draw(); }
   function timeUp(sd) {
@@ -2586,7 +2695,8 @@ function chessBot(ctx) {
     capEl.innerHTML = capturedHTML(st, col);
     ctx.fr.innerHTML = S.chessTurn && !over ? `<span class="chturn${thinking || st.turn !== col ? ' wait' : ''}">${thinking || st.turn !== col ? T.chThinking : T.chYourTurn}</span>` : '';
     if (undoBtn) undoBtn.style.visibility = S.chessUndo ? '' : 'hidden';
-    ctx.title(`<b>${GAMES.chess.name}</b> · ${fill(T.chVs, { lv: DLABEL[lv] })}`);
+    $('[data-res]', ctx.extra).hidden = over;
+    ctx.title(`<b>${sp != null ? T.c960 : GAMES.chess.name}</b> · ${fill(T.chVs, { lv: DLABEL[lv] })}`);
   }
   function play(m) {
     if (clock) clock.moved(meI);
@@ -2619,10 +2729,10 @@ function chessBot(ctx) {
   if (!over && st.turn !== col) botTurn();
   return {
     render,
-    code: () => ({ lv, col, mv: moves }),
-    state: () => ({ moves, col, ck: ckKey, ct: clock ? [clock.left(0), clock.left(1)] : null }),
+    code: () => ({ lv, col, mv: moves, sp }),
+    state: () => ({ moves, col, ck: ckKey, ct: clock ? [clock.left(0), clock.left(1)] : null, sp }),
     canSave: () => moves.length > 0 && !over,
-    review: () => ({ moves: moves.slice(), col, lv }),
+    review: () => ({ moves: moves.slice(), col, lv, sp }),
     undo() {
       if (!S.chessUndo) return toast(T.chNoUndo);
       if (thinking || over) return;
@@ -3637,8 +3747,9 @@ function chessPuzzle(ctx) {
   function render(note) {
     drawChess(board, st, { flip: col === CH.BLACK, last: lastOf(st), sel: ui.sel, dots: ui.dots, check: checkSq(st), ep: st.ep });
     if (undoBtn) undoBtn.style.visibility = 'hidden';
-    msg.textContent = done ? T.chPzDone : pz.kind === 'mate' ? (pz.n === 1 ? fill(T.chMate1, { who }) : fill(T.chMateN, { who, n: pz.n })) : fill(pz.n === 1 ? T.chBest1 : T.chBestN, { who, n: pz.n });
-    sub.textContent = note || (done ? '' : ply ? T.chPzKeep : pz.kind === 'mate' ? T.chPzMateHelp : T.chPzBestHelp);
+    const pm = pzMode();
+    msg.textContent = done ? T.chPzDone : pm === 'off' ? fill(T.pzToMove, { who }) : pm === 'ends' ? fill(pz.kind === 'mate' ? T.pzEndsMate : T.pzEndsWin, { who }) : pz.kind === 'mate' ? (pz.n === 1 ? fill(T.chMate1, { who }) : fill(T.chMateN, { who, n: pz.n })) : fill(pz.n === 1 ? T.chBest1 : T.chBestN, { who, n: pz.n });
+    sub.textContent = note || (done ? '' : ply ? T.chPzKeep : pm === 'off' ? T.pzHelpPlain : pz.kind === 'mate' ? T.chPzMateHelp : T.chPzBestHelp);
     ctx.title(`<b>${T.chPuzzleName}</b>${wrong ? ' · ' + fill(T.chMisses, { n: wrong }) : ''}`);
   }
   function tryMove(m) {
@@ -3759,7 +3870,7 @@ const PC_VAL = [0, 1, 3, 3, 5, 9, 0];
 const pcName = p => T.chPcN[CH.type(p)];
 const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 /* ---- Beginner review helpers ---- */
-function flipTurn(st) { const f = CH.toFEN(st).split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'; return CH.fromFEN(f.join(' ')); }
+function flipTurn(st) { const f = CH.toFEN(st).split(' '); f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-'; return CH.fromFEN(f.join(' '), st.c960); }
 // pieces of `side` the other side can win: nothing guards them, or something cheaper attacks them
 function hanging(st, side) {
   const s2 = st.turn === side ? flipTurn(st) : st, seen = {};
@@ -3773,8 +3884,8 @@ function hanging(st, side) {
 const mateIn1 = st => { for (const m of CH.legal(st)) { CH.make(st, m); const v = CH.status(st) === 'mate'; CH.unmake(st); if (v) return m; } return 0; };
 function mvInfo(st, m) {
   const fr = CH.mFrom(m), to = CH.mTo(m), p = st.b[fr];
-  let cap = st.b[to]; if (!cap && CH.type(p) === CH.PAWN && (fr & 7) !== (to & 7)) cap = CH.PAWN | (CH.colour(p) ^ CH.BLACK);
-  const castle = CH.type(p) === CH.KING && Math.abs((fr & 7) - (to & 7)) === 2;
+  let cap = CH.mFlag(m) === 2 ? 0 : st.b[to]; if (!cap && CH.type(p) === CH.PAWN && (fr & 7) !== (to & 7)) cap = CH.PAWN | (CH.colour(p) ^ CH.BLACK);
+  const castle = CH.mFlag(m) === 2;
   CH.make(st, m); const mate = CH.status(st) === 'mate', check = CH.inCheck(st); CH.unmake(st);
   return { p, fr, to, cap, castle, promo: CH.mPromo(m) & 7, mate, check };
 }
@@ -3878,10 +3989,10 @@ function whyPuzzleMove(st, m, pz, plyAfter) {
   return out;
 }
 // A link that opens this game's review: #review= then the moves and your side, packed small
-const reviewLink = (moves, col) => location.origin + location.pathname + '#review=' + btoa(JSON.stringify({ m: moves.join(' '), c: col ? 1 : 0 })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const readReviewLink = h => { try { const t = h.replace(/-/g, '+').replace(/_/g, '/'); const o = JSON.parse(atob(t + '==='.slice((t.length + 3) % 4))); return { moves: o.m ? o.m.split(' ').filter(u => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)) : [], col: o.c ? CH.BLACK : 0 }; } catch (e) { return null; } };
-function shareReview(moves, col, done) {
-  const url = reviewLink(moves, col), n = k => done.filter(r => r.k === k).length;
+const reviewLink = (moves, col, sp) => location.origin + location.pathname + '#review=' + btoa(JSON.stringify({ m: moves.join(' '), c: col ? 1 : 0, ...(sp != null ? { s: sp } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const readReviewLink = h => { try { const t = h.replace(/-/g, '+').replace(/_/g, '/'); const o = JSON.parse(atob(t + '==='.slice((t.length + 3) % 4))); return { moves: o.m ? o.m.split(' ').filter(u => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(u)) : [], col: o.c ? CH.BLACK : 0, sp: o.s >= 0 && o.s < 960 ? o.s : null }; } catch (e) { return null; } };
+function shareReview(moves, col, done, sp) {
+  const url = reviewLink(moves, col, sp), n = k => done.filter(r => r.k === k).length;
   const text = done.length ? fill(T.rvShareText, { m: Math.ceil(moves.length / 2), g: n('book') + n('best') + n('excellent') + n('good'), x: n('mistake') + n('blunder') }) : T.rvShareTextPlain;
   if (navigator.share) return navigator.share({ title: T.chReview, text, url }).catch(() => {});
   sheet(`<h2>${T.rvShare}</h2><p class="m">${T.rvShareHelp}</p><input class="tin" readonly value="${url}"><div class="btns"><button class="btn primary" data-c>${T.cfCopyLink}</button><button class="btn ghost" data-x>${T.done}</button></div>`, (el, close) => {
@@ -3889,21 +4000,22 @@ function shareReview(moves, col, done) {
   });
 }
 SCREENS.chessreview = scr => {
-  const { moves, col } = scr.params;
-  const st = CH.fromFEN(CH.START), packed = [], sans = [], infos = [];
+  const { moves, col } = scr.params, sp = scr.params.sp ?? null;
+  const st = CH.startPos(sp), packed = [], sans = [], infos = [];
   for (const u of moves) { const m = CH.fromUci(st, u); if (!m) break; sans.push(CH.san(st, m)); infos.push(mvInfo(st, m)); packed.push(m); CH.make(st, m); }
   while (st.hist.length) CH.unmake(st);
   let BI = { book: [], name: [] };
   const N = packed.length, res = Array(N).fill(null), bots = Array(N).fill(null), mine = i => (i % 2 === 0) === (col === 0);
   const easy = () => S.chessEasy, kinds = () => easy() ? T.chKindsEasy : T.chKinds, mname = i => easy() ? ezShort(infos[i]) : sans[i];
   let at = N, dead = false, better = false;
-  scr.el.innerHTML = `${bar(btnBack, `<button class="ib" data-rvshare aria-label="${T.rvShare}">${I.share}</button>`)}<div class="chrv${easy() ? ' ez' : ''}"><div class="kicker">${GAMES.chess.name}</div><div class="h1 sm">${T.chReview}</div>
-    <div class="chrvsum"></div><div class="chrvb"></div><div class="chrvinfo"></div><div class="chrvex"></div>
+  scr.el.innerHTML = `${bar(btnBack, `<button class="ib" data-rvshare aria-label="${T.rvShare}">${I.share}</button>`)}<div class="chrv${easy() ? ' ez' : ''}"><div class="kicker">${sp != null ? T.c960 : GAMES.chess.name}</div><div class="h1 sm">${T.chReview}</div>
+    <div class="chrvsum"></div><div class="chrveval"></div><div class="chrvb"><div class="evbar${col ? ' fl' : ''}"><i></i></div></div><div class="chrvinfo"></div><div class="chrvex"></div>
     <div class="chrvnav"><button class="ib" data-n="start" aria-label="${T.chFirst}">${CHI.first}</button><button class="ib" data-n="prev" aria-label="${T.chPrev}">${I.back}</button><button class="ib" data-n="next" aria-label="${T.chNext}">${I.chev}</button><button class="ib" data-n="end" aria-label="${T.chLast}">${CHI.last}</button></div>
     <div class="chrvlist"></div></div>`;
   const bw = $('.chrvb', scr.el), board = chessBoard(); bw.appendChild(board);
   const info = $('.chrvinfo', scr.el), ex = $('.chrvex', scr.el), list = $('.chrvlist', scr.el), sum = $('.chrvsum', scr.el);
-  const view = CH.fromFEN(CH.START); let vAt = 0;
+  const view = CH.startPos(sp); let vAt = 0;
+  const evs = Array(N + 1).fill(null); evs[0] = 0;
   const goTo = k => { while (vAt > k) { CH.unmake(view); vAt--; } while (vAt < k) { CH.make(view, packed[vAt]); vAt++; } };
   const badge = k => `<i class="rvb ${k}">${kinds()[k]}</i>`;
   function drawList() {
@@ -3942,10 +4054,25 @@ SCREENS.chessreview = scr => {
     else info.innerHTML = `${badge(r.k)}<span class="grow">${fill(T.chYouPlayed, { m: mname(at - 1) })}${canBetter && !easy() ? ' · ' + fill(T.chBestWas, { m: bestName }) : ''}</span>${swBtn}`;
     const txt = !easy() || !at ? '' : mine(at - 1) ? (r ? ezBreakdown(r) : '') : ezBot(bots[at - 1]);
     ex.innerHTML = txt; ex.classList.toggle('on', !!txt);
-    drawList();
+    drawList(); drawEval();
+  }
+  // Evaluation bar: White's share from the bottom (the top when you are Black). Scores are in hundredths of a pawn, for White.
+  function drawEval() {
+    const v = evs[at], el = $('.evbar', scr.el), lab = $('.chrveval', scr.el);
+    el.classList.toggle('wait', v == null);
+    if (v == null) { lab.innerHTML = `<span class="m">${T.evWait}</span>`; return; }
+    const M = CH.MATE, a = Math.abs(v), mate = a >= M - 200, side = v > 0 ? 0 : CH.BLACK;
+    const w = mate ? (v > 0 ? 1 : 0) : Math.max(.04, Math.min(.96, 1 / (1 + Math.exp(-0.00368 * v))));
+    $('i', el).style.height = (w * 100).toFixed(1) + '%';
+    const who = s => { const n = s ? T.chBlack : T.chWhite; return s === col ? fill(T.evYou, { s: n }) : n; };
+    const num = mate ? (a === M ? (v > 0 ? '1-0' : '0-1') : 'M' + Math.max(1, Math.ceil((M - a) / 2))) : a < 5 ? '0.0' : (v > 0 ? '+' : '−') + (a / 100).toFixed(1);
+    const txt = mate ? fill(a === M ? T.evDone : T.evMate, { s: who(side) }) : a < 50 ? T.evEqual : fill(a < 150 ? T.evSlight : a < 400 ? T.evBetter : T.evWin, { s: who(side) });
+    lab.innerHTML = `<b>${txt}</b><span class="evn">${num}</span>`;
   }
   // Check one move at a time in the background so the screen stays responsive
-  const an = CH.fromFEN(CH.START); let ai = 0;
+  const an = CH.startPos(sp); let ai = 0;
+  // the position now, scored for White
+  const evalHere = () => { const s = CH.status(an); if (s === 'mate') return an.turn ? CH.MATE : -CH.MATE; if (s) return 0; const v = CH.search(an, { ms: 110 }).score; return an.turn ? -v : v; };
   const clamp = v => Math.max(-1500, Math.min(1500, v));
   // facts about a position where `me` has just moved (or is about to)
   const factsAfter = (s, me) => { const mb = mateIn1(s); return { mine: hanging(s, me), theirs: hanging(s, me ^ CH.BLACK), mateThreat: !!mb, mateBy: mb ? mvInfo(s, mb) : null }; };
@@ -3953,7 +4080,7 @@ SCREENS.chessreview = scr => {
     if (dead || ai >= N) return;
     const m = packed[ai], me = an.turn, them = me ^ CH.BLACK;
     if (mine(ai) && BI.book[ai]) {
-      CH.make(an, m);
+      CH.make(an, m); evs[ai + 1] = evalHere();
       res[ai] = { k: 'book', best: null, op: BI.name[ai], x: { me, ply: ai, mi: infos[ai], loss: 0 } };
     } else if (mine(ai)) {
       const r = CH.search(an, { ms: 140 }), bestSan = r.move ? CH.san(an, r.move) : '';
@@ -3965,11 +4092,12 @@ SCREENS.chessreview = scr => {
       CH.make(an, m);
       x.post = factsAfter(an, me);
       const after = CH.status(an) === 'mate' ? CH.MATE : -CH.search(an, { ms: 140 }).score;
+      evs[ai + 1] = me ? -after : after;
       const loss = r.move === m || after >= CH.MATE - 200 ? 0 : Math.max(0, clamp(r.score) - clamp(after));
       x.loss = loss;
       res[ai] = { k: REVIEW_KINDS.find(([, lim]) => loss <= lim)[0], best: r.move, bestSan, x };
     } else {
-      CH.make(an, m);
+      CH.make(an, m); evs[ai + 1] = evalHere();
       bots[ai] = { mi: infos[ai], threats: hanging(an, an.turn), mateThreat: !infos[ai].mate && !CH.inCheck(an) ? !!mateIn1(flipTurn(an)) : false };
     }
     ai++;
@@ -3977,16 +4105,16 @@ SCREENS.chessreview = scr => {
     setTimeout(step, 10);
   }
   // the opening book takes a moment to load the first time, so the screen shows first
-  draw(); setTimeout(() => { if (dead) return; BI = bookInfo(packed); draw(); setTimeout(step, 120); }, 60);
+  draw(); setTimeout(() => { if (dead) return; if (sp == null) BI = bookInfo(packed); draw(); setTimeout(step, 120); }, 60);
   scr.el.addEventListener('click', e => {
-    if (e.target.closest('[data-rvshare]')) { sfx.tap(); return shareReview(moves, col, res.filter((x, i) => x && mine(i))); }
+    if (e.target.closest('[data-rvshare]')) { sfx.tap(); return shareReview(moves, col, res.filter((x, i) => x && mine(i)), sp); }
     if (e.target.closest('[data-better]')) { better = !better; sfx.soft(); draw(better); return; }
     const n = e.target.closest('[data-n]');
     if (n) { at = { start: 0, prev: Math.max(0, at - 1), next: Math.min(N, at + 1), end: N }[n.dataset.n]; better = false; sfx.soft(); draw(); }
     const j = e.target.closest('[data-j]'); if (j) { at = +j.dataset.j + 1; better = false; sfx.soft(); draw(); }
   });
   scr.destroy = () => { dead = true; };
-  requestAnimationFrame(() => { const fitR = () => { const w = Math.min(bw.clientWidth, 520); board.style.width = board.style.height = w + 'px'; }; fitR(); });
+  requestAnimationFrame(() => { const fitR = () => { const w = Math.min(bw.clientWidth - 18, 520); board.style.width = board.style.height = w + 'px'; }; fitR(); });
 };
 const CHI = {
   first: '<svg viewBox="0 0 24 24"><path d="M17 5l-7 7 7 7M7 5v14"/></svg>',
@@ -4090,7 +4218,7 @@ function chessFriend(ctx) {
   let over = false, sending = false, synced = false, offline = 0, clock = null;
   const meI = sideIx(col), plies = () => moves.filter(u => /^[a-h]/.test(u)).length;
   const board = chessBoard(); ctx.wrap.appendChild(board); ctx.fit(board, 1);
-  ctx.extra.innerHTML = `<div class="chclk"></div><div class="chcapw"></div><div class="cfbar"><span class="chturn"></span><button class="btn ghost cfres" data-res>${T.cfResign}</button></div>`;
+  ctx.extra.innerHTML = `<div class="chclk"></div><div class="chcapw"></div><div class="cfbar"><span class="chturn"></span><button class="btn ghost cfres" data-draw>${T.cfDraw}</button><button class="btn ghost cfres" data-res>${T.cfResign}</button></div>`;
   const capEl = $('.chcapw', ctx.extra), turnEl = $('.chturn', ctx.extra);
   const screen = ctx.wrap.closest('.screen'), undoBtn = $('[data-a=undo]', screen), hintBtn = $('[data-a=hint]', screen);
   const ui = chessInput(board, () => synced && !over && !sending && st.turn === col, () => st, () => col, play, render, () => synced && !over);
@@ -4102,6 +4230,8 @@ function chessFriend(ctx) {
     turnEl.textContent = over ? '' : !synced || offline > 2 ? T.cfRetry : sending ? T.cfSending : mine ? T.cfYourTurn : T.cfTheirTurn;
     turnEl.className = 'chturn' + (mine && synced && !sending && offline <= 2 ? '' : ' wait');
     turnEl.hidden = over; $('[data-res]', ctx.extra).hidden = over;
+    const dB = $('[data-draw]', ctx.extra), myOffer = moves[moves.length - 1] === 'TD' + myLetter;
+    dB.hidden = over; dB.disabled = myOffer || !synced; dB.textContent = myOffer ? T.cfDrawSent : T.cfDraw;
     if (undoBtn) undoBtn.style.visibility = 'hidden';
     if (hintBtn) hintBtn.style.visibility = 'hidden';
     ctx.title(`<b>${GAMES.chess.name}</b> · ${fill(T.cfVs, { code })}`);
@@ -4126,6 +4256,9 @@ function chessFriend(ctx) {
     let changed = false;
     for (let k = moves.length; k < list.length; k++) {
       const u0 = list[k];
+      // Draw offers: TDw / TDb (who offered), TDa accepted, TDx declined. They start with T so older versions skip them.
+      if (u0 === 'TDa') { moves.push(u0); drawAgreed(); return; }
+      if (u0 === 'TDx' && ready && moves[moves.length - 1] === 'TD' + myLetter) toast(T.cfDrawNo);
       if (/^T/.test(u0)) { moves.push(u0); setClock(u0.slice(1)); continue; }
       if (/^F[wb]$/.test(u0)) { moves.push(u0); timeEnd(u0[1] === myLetter); return; }
       const [u, tl] = u0.split('~');
@@ -4136,6 +4269,19 @@ function chessFriend(ctx) {
       if (clock) { clock.hold(); if (tl) clock.t[mover] = +tl * 100; if (plies() >= 1 && !CH.status(st)) clock.run(sideIx(st.turn)); }
     }
     if (changed) { sfx.soft(); render(); finish(); if (!over && st.turn === col) ui.runPre(); }
+    ready = true;
+    const lt = moves[moves.length - 1] || '';
+    if (!over && /^TD[wb]$/.test(lt) && lt[2] !== myLetter && offerAt !== moves.length) { offerAt = moves.length; showOffer(); }
+  }
+  let ready = false, offerAt = -1;
+  function drawAgreed() { over = true; stop(); if (clock) clock.stop(); render(); ctx.end(T.chDraw, `<p class="m">${T.cfDrawAgreed}</p>`); }
+  async function sendTok(t) { const before = moves.join(' '), list = [...moves, t]; let ok = false; try { ok = await send(list, before); } catch (e) {} if (ok) moves.push(t); return ok; }
+  function showOffer() {
+    sheet(`<h2>${T.cfDrawOffer}</h2><p class="m">${T.cfDrawOfferBody}</p><div class="btns"><button class="btn primary" data-y>${T.cfDrawAccept}</button><button class="btn ghost" data-x>${T.cfDrawDecline}</button></div>`, (el, close) => {
+      const still = () => !over && moves[moves.length - 1] === 'TD' + (myLetter === 'w' ? 'b' : 'w');
+      $('[data-x]', el).onclick = async () => { close(); if (still()) { await sendTok('TDx'); render(); } };
+      $('[data-y]', el).onclick = async () => { close(); if (!still()) return toast(T.cfDrawGone); if (await sendTok('TDa')) drawAgreed(); else toast(T.cfSendFail); };
+    });
   }
   async function poll() {
     if (!board.isConnected) { if (board._was) stop(); return; }   // the screen is added a moment after the game is made
@@ -4166,6 +4312,10 @@ function chessFriend(ctx) {
     else if (s === 'mate') ctx.end(T.chLost, `<p class="m">${T.cfLostBody}</p>`);
     else ctx.end(T.chDraw, `<p class="m">${T.chDrawWhy[s]}</p>`);
   }
+  $('[data-draw]', ctx.extra).onclick = async () => {
+    if (over || !synced || moves[moves.length - 1] === 'TD' + myLetter) return;
+    sfx.tap(); if (await sendTok('TD' + myLetter)) { toast(T.cfDrawSent); render(); } else toast(T.cfSendFail);
+  };
   $('[data-res]', ctx.extra).onclick = () => sheet(`<h2>${T.cfResignAsk}</h2><div class="btns"><button class="btn primary" data-y>${T.cfResign}</button><button class="btn ghost" data-x>${T.cancel}</button></div>`, (el, close) => {
     $('[data-x]', el).onclick = close;
     $('[data-y]', el).onclick = async () => {
@@ -4206,7 +4356,8 @@ function smashPiece(board, v, p) {
 
 /* Two players on one phone: pass it over after each move. The board turns round for whoever is moving. */
 function chessLocal(ctx) {
-  const st = CH.fromFEN(CH.START), moves = [];
+  const sp = ctx.restore ? ctx.restore.sp ?? null : S.chess960 ? CH.rnd960() : null;
+  const st = CH.startPos(sp), moves = [];
   if (ctx.restore) for (const u of ctx.restore.moves) { const m = CH.fromUci(st, u); if (!m) break; CH.make(st, m); moves.push(u); }
   let over = !!CH.status(st), flip = st.turn === CH.BLACK, flipT = 0;
   const ckKey = ctx.restore ? ctx.restore.ck || '' : S.chessClock || '';
@@ -4252,10 +4403,10 @@ function chessLocal(ctx) {
   if (clock && !over && moves.length) clock.run(sideIx(st.turn));
   return {
     render,
-    code: () => ({ lv: 'local', col: 0, mv: moves }),
-    state: () => ({ moves, col: 0, ck: ckKey, ct: clock ? [clock.left(0), clock.left(1)] : null }),
+    code: () => ({ lv: 'local', col: 0, mv: moves, sp }),
+    state: () => ({ moves, col: 0, ck: ckKey, ct: clock ? [clock.left(0), clock.left(1)] : null, sp }),
     canSave: () => moves.length > 0 && !over,
-    review: () => ({ moves: moves.slice(), col: 0 }),
+    review: () => ({ moves: moves.slice(), col: 0, sp }),
     undo() {
       if (!S.chessUndo) return toast(T.chNoUndo);
       if (over || !moves.length) return toast(T.nothingToUndo);
@@ -5076,7 +5227,8 @@ ENGINES.kings = ctx => {
   $$('.kc', grid).forEach((el, i) => { if (i % N === 0) el.style.borderLeft = '0'; });
   ctx.wrap.appendChild(grid); ctx.fit(grid, 1);
   const cells = $$('.kc', grid);
-  ctx.extra.innerHTML = `<div class="krow">${T.kingsTip}</div>`;
+  ctx.extra.innerHTML = `<div class="krow">${S.kingsSwipe ? T.kingsTipSwipe : T.kingsTip}</div>`;
+  if (S.kingsSwipe) grid.style.touchAction = 'none';
   drawLives(ctx.fr, lives);
   function conflicts() {
     const ks = range(N * N).filter(i => st[i] === 2), bad = new Set();
@@ -5101,7 +5253,28 @@ ENGINES.kings = ctx => {
     return { ks, bad };
   }
   function check() { const { ks, bad } = render(); if (ks.length === N && !bad.size) { done = true; ctx.win(); } else if (S.markWrong && bad.size) sfx.bad(); }
+  // Swipe: every square the finger crosses gets a dot (or loses it, when the swipe starts on a dot). Kings are left alone.
+  let swp = null, swipedAt = 0;
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y), c = el && el.closest && el.closest('.kc'); return c && grid.contains(c) ? +c.dataset.i : -1; };
+  const paint = i => { if (st[i] === 2) return; const v = swp.erase ? 0 : 1; if (st[i] !== v) { st[i] = v; swp.n++; } };
+  grid.addEventListener('pointerdown', e => {
+    if (!S.kingsSwipe || done || over || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const i = cellAt(e.clientX, e.clientY); if (i < 0) return;
+    swp = { id: e.pointerId, from: i, last: i, erase: st[i] === 1, on: false, n: 0 };
+  });
+  addEventListener('pointermove', e => {
+    if (!swp || e.pointerId !== swp.id || !grid.isConnected) return;
+    const j = cellAt(e.clientX, e.clientY); if (j < 0 || j === swp.last) return;
+    if (!swp.on) { swp.on = true; hist.push(st.slice()); paint(swp.from); }
+    // fill in squares a quick swipe jumped over
+    const r0 = Math.floor(swp.last / N), c0 = swp.last % N, r1 = Math.floor(j / N), c1 = j % N, k = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+    for (let t = 1; t <= k; t++) paint(Math.round(r0 + (r1 - r0) * t / k) * N + Math.round(c0 + (c1 - c0) * t / k));
+    swp.last = j; if (swp.n) { sfx.soft(); swp.n = 0; } render();
+  });
+  const swEnd = e => { if (!swp || e.pointerId !== swp.id) return; if (swp.on) { swipedAt = performance.now(); lastTap = { i: -1, t: 0 }; } swp = null; };
+  addEventListener('pointerup', swEnd); addEventListener('pointercancel', swEnd);
   grid.addEventListener('click', e => {
+    if (performance.now() - swipedAt < 250) return;
     const c = e.target.closest('.kc'); if (!c || done || over) return;
     const i = +c.dataset.i, now = performance.now();
     if (lastTap.i === i && now - lastTap.t < 330) {
@@ -5153,7 +5326,50 @@ ENGINES.kings = ctx => {
           if (out.length) return { text: fill(T.hKingLine2, { unit: uw[line] }), target: [], area: l.map(i => cells[i]), show: dots(out) };
         }
       }
-      return null;
+      const free = (key, u) => cand.filter(i => key(i) === u), open = key => range(N).filter(u => !ks.some(k => key(k) === u) && free(key, u).length);
+      const subsets = (arr, k) => { const out = [], rec = (x, a) => { if (a.length === k) { out.push(a); return; } for (let y = x; y < arr.length; y++) rec(y + 1, [...a, arr[y]]); }; rec(0, []); return out; };
+      const reg = i => region[i], uwN = { row: T.unitRows, column: T.unitCols };
+      // A king here would leave a colour, row or column with nowhere for its king
+      for (const c of cand.filter(i => st[i] === 0)) for (const [name, key] of groups) for (let u = 0; u < N; u++) {
+        if (u === key(c) || ks.some(k => key(k) === u)) continue;
+        const f = free(key, u);
+        if (f.length && f.every(i => hit(c, i))) return { text: fill(T.hKingBlock, { unit: uw[name] }), target: [cells[c]], area: all.filter(i => key(i) === u).map(i => cells[i]), show: dots([c]) };
+      }
+      // A few colours squeezed into the same few rows or columns, or the other way round
+      for (let k = 2; k <= 4; k++) for (const [line, key] of [['row', R], ['column', Cc]]) for (const [aKey, bKey, txt] of [[reg, key, T.hKingGroup], [key, reg, T.hKingGroup2]]) {
+        const units = open(aKey); if (units.length <= k) continue;
+        for (const set of subsets(units, k)) {
+          const cs = set.flatMap(u => free(aKey, u)), spans = new Set(cs.map(bKey));
+          if (spans.size !== k) continue;
+          const out = cand.filter(i => spans.has(bKey(i)) && !set.includes(aKey(i)) && st[i] === 0);
+          if (out.length) return { text: fill(txt, { k, units: uwN[line] }), target: [], area: cs.map(i => cells[i]), show: dots(out) };
+        }
+      }
+      // Try a king on a square and follow the moves that are forced; if some colour, row or column runs out of room, the square gets a dot
+      const tryKing = c => {
+        const K = [...ks, c]; let C = cand.filter(i => i !== c && !hit(c, i));
+        for (let guard = 0; guard < 3 * N; guard++) {
+          let placed = false;
+          for (const [name, key] of groups) for (let u = 0; u < N; u++) {
+            if (K.some(k => key(k) === u)) continue;
+            const f = C.filter(i => key(i) === u);
+            if (!f.length) return [name, key, u];
+            if (f.length === 1) { const x = f[0]; K.push(x); C = C.filter(i => i !== x && !hit(x, i)); placed = true; }
+          }
+          if (!placed) return null;
+        }
+        return null;
+      };
+      for (const c of cand.filter(i => st[i] === 0)) {
+        const bad = tryKing(c); if (!bad) continue;
+        const [name, key, u] = bad;
+        return { text: fill(T.hKingTry, { unit: uw[name] }), target: [cells[c]], area: all.filter(i => key(i) === u).map(i => cells[i]), show: dots([c]) };
+      }
+      // Nothing left that logic alone can settle from here
+      return { text: T.hKingGuess, target: [], area: [], show: () => {
+        const rows = range(N).filter(r => st[r * N + sol[r]] !== 2); if (!rows.length) return;
+        const r = rows[rnd(rows.length)]; hist.push(st.slice()); st[r * N + sol[r]] = 2; sfx.tap(); check();
+      } };
     },
     hint() {
       if (done || over) return;
