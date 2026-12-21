@@ -481,7 +481,27 @@ button.tb:active{transform:scale(.92)}
 .chrvsum{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;min-height:46px;margin-bottom:8px;align-items:center}.chrvsum>.m{grid-column:1/-1}
 .rvs{display:flex;flex-direction:column;gap:1px;align-items:center;font-size:11px;font-weight:700;padding:5px 2px;border-radius:14px;background:var(--surface);color:var(--muted)}
 .rvs b{font-size:18px}
-.chrvb{display:flex;justify-content:center}.evbar{position:relative;width:12px;margin-right:6px;border-radius:6px;background:#2b2a31;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.evbar i{position:absolute;left:0;right:0;bottom:0;background:#eeeae2;transition:height .45s cubic-bezier(.3,.7,.3,1)}.evbar.fl i{bottom:auto;top:0}.evbar.wait{opacity:.55}.chrveval{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:14px;margin:0 0 6px;min-height:20px}.evn{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}.ch960{margin-top:8px}.pzopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.pzopt small{font-weight:500;opacity:.7;font-size:13px}.cfres:disabled{opacity:.5}
+.chrvb{display:flex;justify-content:center}.evbar{position:relative;width:12px;margin-right:6px;border-radius:6px;background:#2b2a31;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}.evbar i{position:absolute;left:0;right:0;bottom:0;background:#eeeae2;transition:height .45s cubic-bezier(.3,.7,.3,1)}.evbar.fl i{bottom:auto;top:0}.evbar.wait{opacity:.55}.chrveval{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:14px;margin:0 0 6px;min-height:20px}.evn{font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted)}.ch960{margin-top:8px}.appver{text-align:center;opacity:.6;margin-top:4px}.pzopt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}.pzopt small{font-weight:500;opacity:.7;font-size:13px}.cfres:disabled{opacity:.5}
+.xfcode{font-size:40px}.xflong{height:110px;padding:10px 12px;font:500 12px/1.35 ui-monospace,Menlo,monospace;resize:none;word-break:break-all}.xferr{color:var(--danger);font-weight:600;min-height:20px;margin:-6px 0 10px}.keysnote{display:none}.bkbtns{padding:0 16px 6px}
+/* ---------- desktop: a wide window fills the screen, with content in comfortable columns ---------- */
+@media (min-width:900px) and (min-height:560px){
+  #stage{gap:0}.caption{display:none}
+  .app{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;--top:12px;--bot:12px}
+  .app::before,.app::after,.sb{display:none}
+  .screen:not([data-s="game"]){padding-inline:max(0px,calc(50% - 430px))}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .landing{padding-inline:max(28px,calc(50% - 280px))}
+  .gbar{padding-inline:max(10px,calc(50% - 560px))}
+  .gmain{flex-direction:row;align-items:center;justify-content:center;gap:44px;padding:0 max(24px,calc(50% - 620px)) 8px}
+  .bwrap{align-self:stretch;flex:0 1 calc(100vh - 150px)}
+  .gextra{flex:0 0 auto;min-width:220px;max-width:400px}
+  .gtitle{font-size:16px}
+  .screen[data-g="sets"] .gmain{flex-direction:column;gap:14px}.screen[data-g="sets"] .bwrap{flex:1;align-self:center;width:100%}.screen[data-g="sets"] .gextra{max-width:none;width:min(560px,100%)}
+  .gfoot{padding-inline:max(14px,calc(50% - 560px))}
+  .hintcard{left:calc(50% - 300px);right:auto;width:600px}
+  .sheet{left:calc(50% - 280px);right:auto;width:560px}
+  .keysnote{display:block}
+}
 .chrvinfo{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14.5px;padding:6px 2px}
 .chrvinfo .m{color:var(--muted)}
 .rvb{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;color:#fff;flex:none}
@@ -595,6 +615,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
+const APP_VERSION = 'puzzles-62';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
@@ -677,7 +698,7 @@ const T = {
   },
 
   // Settings
-  settings: 'Settings', display: 'Display', theme: 'Theme', sound: 'Sound', music: 'Background music', sfx: 'Sound effects', musicPick: 'Music', musicTune: 'Built-in tune', musicTuneInfo: 'Soft notes made by the app', musicOwn: 'Your music', musicChoose: 'Choose a music file', musicChange: 'Choose a different file', musicDel: 'Remove your music', musicHelp: 'Pick a song from your phone. It plays on a loop when Background music is on, and stays on this device.', musicTooBig: 'That file is too big. Try one under 100 MB.', musicSaveFail: 'Couldn’t save that file on this device.',
+  settings: 'Settings', display: 'Display', theme: 'Theme', sound: 'Sound', verLabel: 'Version {v}', music: 'Background music', sfx: 'Sound effects', musicPick: 'Music', musicTune: 'Built-in tune', musicTuneInfo: 'Soft notes made by the app', musicOwn: 'Your music', musicChoose: 'Choose a music file', musicChange: 'Choose a different file', musicDel: 'Remove your music', musicHelp: 'Pick a song from your phone. It plays on a loop when Background music is on, and stays on this device.', musicTooBig: 'That file is too big. Try one under 100 MB.', musicSaveFail: 'Couldn’t save that file on this device.',
   undo: 'Undo', pipRow: 'Room for a video', pipHelp: 'Keeps part of the screen clear for a video playing over the app, so everything stays in reach.', pipOff: 'Off', pipTop: 'Top', pipBottom: 'Bottom', swipeBack: 'Swipe to go back', swipeBackInfo: 'Swipe in from the left edge to go back a page', gameplay: 'Gameplay', timer: 'Timer', markWrong: 'Mark wrong answers', mineAnim: 'Animations', mineAnimInfo: 'Turn off to reveal squares instantly',
   orderRow: 'Puzzle order', orderHelp: 'Drag a puzzle up or down. Changes the order on the home screen and the Dailys page.', orderReset: 'Reset order', moveUp: 'Move up', moveDown: 'Move down',
   homeDailyRow: 'Dailys on home', homeContRow: 'Continue on home', homeHelp: 'Show it as a big banner, a small button at the top, or not at all.', sizeBig: 'Large', sizeSmall: 'Small button', sizeHide: 'Hidden',
@@ -701,6 +722,22 @@ const T = {
   resetColours: 'Reset to default', pickHex: 'Hex code', useDefault: 'Use default', colourWheel: 'Colour wheel', setColoursTitle: 'Sets colours', setColoursHelp: 'Pick the three colours the cards use.', setColourN: 'Colour {n}',
   dailyLevelRow: 'Dailys difficulty', dailyLevelHelp: 'Pick one to skip the choice and go straight to those Dailys.', noPref: 'No preference', difficultyTitle: 'Difficulty', defaultTag: 'Default',
   savedNote: 'Settings are saved on this device.',
+  keysNote: 'Keys: Esc goes back, Z undoes, H gives a hint, arrow keys step through a game review.',
+  xfGroup: 'Backups and other devices', bkSave: 'Save a backup', bkTitle: 'Backups', bkPrev: 'Previous backups', bkNone: 'No backups yet. Save one and it shows up here.', bkLatest: 'Latest', bkGames: '{n} games in history',
+  bkRestoreTitle: 'Restore backup', bkDel: 'Delete this backup', bkDeleted: 'Backup deleted', bkYes: 'Yes, restore', bkFail: 'Couldn’t save the backup',
+  bkFiles: 'Backup files', bkToFile: 'Save a backup file', bkToFileInfo: 'Keep a copy outside the app, in case you lose this device', bkFromFile: 'Open a backup file',
+  bkNote: 'Backups are kept on this device. The newest 30 are kept.', bkRestore: 'Restore a backup', bkNever: 'Never', bkSaved: 'Backup saved',
+  bkBad: 'That file isn’t a Puzzles backup.', bkSure: 'Are you sure?', bkAsk: 'This swaps the settings and progress on this device for the ones in the backup from {d}.', bkDone: 'Backup restored. Restarting…', xfTitle: 'Move to another device', xfHelp: 'Copy your settings and progress between your phone, tablet and computer.',
+  xfSend: 'Send from this device', xfGet: 'Copy onto this device', xfWhat: 'What should go across?',
+  xfAll: 'Everything', xfAllInfo: 'Settings, games in progress, history and stats', xfSet: 'Settings only', xfSetInfo: 'Theme, sounds, difficulty and the rest',
+  xfMake: 'Make a code', xfMaking: 'Making a code…', xfLongBtn: 'Use a long code instead (no internet)', xfYourCode: 'Your code',
+  xfCodeHelp: 'On the other device, open Settings, Move to another device, Copy onto this device, and type this code. It works once, for 24 hours.',
+  xfCopy: 'Copy code', xfLongTitle: 'Your long code', xfLongHelp: 'Copy all of it and paste it on the other device. It works without the internet.',
+  xfOffline: 'Couldn’t reach the internet, so here is a long code instead. Copy all of it and paste it on the other device.',
+  xfEnter: 'Type the 6-letter code, or paste a long code.', xfEnterLong: 'Paste the long code from your other device.', xfGo: 'Copy over', xfChecking: 'Checking…',
+  xfBad: 'That code didn’t work. Check it and try again.', xfOld: 'That code has run out. Make a new one.', xfNoNet: 'Couldn’t reach the internet. Try again, or use a long code.',
+  xfSure: 'Replace what’s here?', xfAskAll: 'This swaps the settings and progress on this device for the ones from the other device.', xfAskSet: 'This swaps the settings on this device for the ones from the other device. Your progress stays as it is.',
+  xfMusic: 'Your own music file stays on each device.', xfReplace: 'Replace', xfDone: 'Copied over. Restarting…',
   allow5050: 'Allow 50/50 guesses', allow5050Info: 'Turn off for boards you can always solve with logic',
   noGuessFail: 'Couldn’t find a guess-free board this size, so this one may need a guess',
   customBoard: 'Your board size', columns: 'Columns', rows: 'Rows', minesLabel: 'Mines', difficultyNote: 'Applies to your next {game} puzzle.',
@@ -1082,7 +1119,7 @@ const stack = [];
 const SCREENS = {};
 function push(name, params = {}) {
   const el = document.createElement('section');
-  el.className = 'screen';
+  el.className = 'screen'; el.dataset.s = name;
   const scr = { name, params, el };
   SCREENS[name](scr);
   const prev = stack[stack.length - 1];
@@ -1092,6 +1129,21 @@ function push(name, params = {}) {
   if (prev) { el.getBoundingClientRect(); el.classList.remove('enter'); prev.el.classList.add('behind'); }
   sfx.soft();
 }
+// Keyboard (desktop): Esc closes a pop-up or goes back, Z (or Ctrl+Z) undoes, H asks for a hint, arrow keys step through a review
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey) return;
+  const t = e.target, root = $('#sheetRoot'), top = stack[stack.length - 1];
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox'))) { if (e.key === 'Escape') t.blur(); return; }
+  if (!top) return;
+  const hit = sel => { const b = $(sel, top.el); if (b && !b.disabled && b.offsetParent) { b.click(); e.preventDefault(); } };
+  if (e.key === 'Escape') { if (!root.hidden) { const sc = $('.scrim', root); if (sc) sc.click(); e.preventDefault(); } else hit('[data-nav="back"]'); return; }
+  if (!root.hidden) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, mod = e.ctrlKey || e.metaKey;
+  if (k === 'z' && !e.shiftKey) hit('[data-a="undo"]');
+  else if (mod) return;
+  else if (k === 'h') hit('[data-a="hint"]');
+  else if (top.name === 'chessreview') { const n = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'start', End: 'end' }[k]; if (n) hit(`[data-n="${n}"]`); }
+});
 function pop() {
   if (stack.length < 2) return;
   const s = stack.pop(); s.destroy && s.destroy();
@@ -1713,6 +1765,202 @@ function musicSheet(done) {
     });
   });
 }
+/* ---------- MOVE TO ANOTHER DEVICE (XFER) ----------
+   Everything the app keeps is in localStorage under "puzzles.". A transfer packs that up (squashed) and either parks it
+   online for a day under a 6-letter code (the friend-chess table, split over rows that fit), or gives one long code to
+   copy and paste, which works offline. Your own music file stays on each device. */
+const XFER = {
+  data(what) {
+    const d = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('puzzles.') && k !== 'puzzles.lbQueue' && (what === 'all' || k === 'puzzles.settings')) d[k.slice(8)] = localStorage.getItem(k);
+    }
+    return d;
+  },
+  async pack(what) {
+    let bytes = new TextEncoder().encode(JSON.stringify({ v: 1, w: what, d: this.data(what) })), z = 'j';
+    if (window.CompressionStream) { try { bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); z = 'z'; } catch (e) {} }
+    let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return 'PZ1' + z + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  async unpack(txt) {
+    const m = String(txt).replace(/\s+/g, '').match(/PZ1([zj])([A-Za-z0-9_-]+)/); if (!m) return null;
+    let bytes = Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    if (m[1] === 'z') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    const o = JSON.parse(new TextDecoder().decode(bytes)); return o && o.v === 1 && o.d ? o : null;
+  },
+  apply(o) {
+    const keep = { musicOwn: S.musicOwn, musicName: S.musicName };   // the music file itself isn't copied
+    if (o.w === 'all') Object.keys(localStorage).filter(k => k.startsWith('puzzles.')).forEach(k => localStorage.removeItem(k));
+    Object.entries(o.d).forEach(([k, v]) => { try { localStorage.setItem('puzzles.' + k, v); } catch (e) {} });
+    const st = store.get('settings', {}); store.set('settings', Object.assign(st, keep));
+  },
+  // Online: rows in chess_games marked host "move". The first row lists the other rows' codes, then holds the first piece.
+  async send(packed) {
+    const PIECE = 5800, parts = []; for (let i = 0; i < packed.length; i += PIECE) parts.push(packed.slice(i, i + PIECE));
+    if (parts.length > 25) throw new Error('big');
+    const codes = parts.map(() => newGameCode()), put = async (code, moves) => {
+      const a = await chApi('chess_games', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ code, host: 'move', host_col: 'w', moves: '' }) });
+      if (!a.ok) throw new Error(a.status);
+      const b = await chApi(`chess_games?code=eq.${code}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ moves }) });
+      if (!b.ok) throw new Error(b.status);
+    };
+    for (let i = parts.length - 1; i >= 0; i--) await put(codes[i], i ? parts[i] : `MV1 ${codes.slice(1).join(',')}|${parts[0]}`);
+    return codes[0];
+  },
+  async fetch(code) {
+    const get = async q => { const r = await chApi(`chess_games?${q}&host=eq.move&select=code,moves,created_at`); if (!r.ok) throw new Error(r.status); return r.json(); };
+    const [first] = await get(`code=eq.${code}`);
+    if (!first || !first.moves.startsWith('MV1 ')) return { err: 'bad' };
+    if (first.created_at && Date.now() - Date.parse(first.created_at) > 864e5) return { err: 'old' };
+    const bar = first.moves.indexOf('|'), more = first.moves.slice(4, bar).split(',').filter(Boolean);
+    let text = first.moves.slice(bar + 1);
+    if (more.length) {
+      const rows = await get(`code=in.(${more.join(',')})`), by = Object.fromEntries(rows.map(x => [x.code, x.moves]));
+      if (more.some(c => !by[c])) return { err: 'bad' };
+      text += more.map(c => by[c]).join('');
+    }
+    return { text, codes: [code, ...more] };
+  },
+  burn(codes) { chApi(`chess_games?code=in.(${codes.join(',')})&host=eq.move`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ moves: '', guest: 'used' }) }).catch(() => {}); },
+};
+function xferSheet() {
+  sheet('', (el, close) => {
+    let what = 'all';
+    const view = html => { el.innerHTML = `<div class="grab"></div>${html}`; };
+    const start = () => view(`<h2>${T.xfTitle}</h2><p class="m">${T.xfHelp}</p>
+      <div class="btns"><button class="btn primary" data-xf="send">${T.xfSend}</button><button class="btn outline" data-xf="get">${T.xfGet}</button><button class="btn ghost" data-xf="x">${T.cancel}</button></div>`);
+    const send = () => view(`<h2>${T.xfSend}</h2><p class="m">${T.xfWhat}</p><div class="cklist">
+      <button class="ckopt wide pzopt${what === 'all' ? ' on' : ''}" data-xw="all"><b>${T.xfAll}</b><small>${T.xfAllInfo}</small></button>
+      <button class="ckopt wide pzopt${what === 'set' ? ' on' : ''}" data-xw="set"><b>${T.xfSet}</b><small>${T.xfSetInfo}</small></button></div>
+      <div class="btns">${lbOn() ? `<button class="btn primary" data-xf="make">${T.xfMake}</button><button class="btn ghost" data-xf="long">${T.xfLongBtn}</button>` : `<button class="btn primary" data-xf="long">${T.xfMake}</button>`}</div>`);
+    const showLong = (packed, msg) => {
+      view(`<h2>${T.xfLongTitle}</h2><p class="m">${msg}</p><textarea class="tin xflong" readonly>${packed}</textarea>
+        <div class="btns"><button class="btn primary" data-xf="copylong">${T.xfCopy}</button><button class="btn ghost" data-xf="x">${T.close}</button></div>`);
+      $('[data-xf="copylong"]', el).onclick = () => copyText(packed, $('.xflong', el));
+    };
+    const get = () => {
+      view(`<h2>${T.xfGet}</h2><p class="m">${lbOn() ? T.xfEnter : T.xfEnterLong}</p><textarea class="tin xflong" placeholder="${lbOn() ? 'ABC234' : 'PZ1…'}" autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
+        <p class="xferr"></p><div class="btns"><button class="btn primary" data-xf="go">${T.xfGo}</button><button class="btn ghost" data-xf="x">${T.cancel}</button></div>`);
+      const inp = $('textarea', el); inp.style.height = '72px'; inp.focus();
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    };
+    const go = async () => {
+      const inp = $('textarea', el), err = $('.xferr', el), btn = $('[data-xf="go"]', el), txt = inp.value.trim();
+      err.textContent = ''; btn.disabled = true; btn.textContent = T.xfChecking;
+      const fail = m => { err.textContent = m; btn.disabled = false; btn.textContent = T.xfGo; };
+      let o = null, codes = null;
+      try {
+        if (/PZ1[zj]/.test(txt)) o = await XFER.unpack(txt);
+        else {
+          const code = txt.toUpperCase().replace(/[^A-Z0-9]/g, '');
+          if (code.length !== 6 || !lbOn()) return fail(T.xfBad);
+          const f = await XFER.fetch(code); if (f.err) return fail(f.err === 'old' ? T.xfOld : T.xfBad);
+          o = await XFER.unpack(f.text); codes = f.codes;
+        }
+      } catch (e) { return fail(e && e.message === 'Failed to fetch' ? T.xfNoNet : T.xfBad); }
+      if (!o) return fail(T.xfBad);
+      view(`<h2>${T.xfSure}</h2><p class="m">${o.w === 'all' ? T.xfAskAll : T.xfAskSet} ${T.xfMusic}</p>
+        <div class="btns"><button class="btn primary" data-xf="yes">${T.xfReplace}</button><button class="btn ghost" data-xf="x">${T.cancel}</button></div>`);
+      $('[data-xf="yes"]', el).onclick = () => { XFER.apply(o); if (codes) XFER.burn(codes); toast(T.xfDone); setTimeout(() => location.reload(), 700); };
+    };
+    el.addEventListener('click', async e => {
+      const w = e.target.closest('[data-xw]'); if (w) { what = w.dataset.xw; sfx.tap(); return send(); }
+      const b = e.target.closest('[data-xf]'); if (!b) return; const a = b.dataset.xf; sfx.tap();
+      if (a === 'x') close(); else if (a === 'send') send(); else if (a === 'get') get(); else if (a === 'go') go();
+      else if (a === 'long') showLong(await XFER.pack(what), T.xfLongHelp);
+      else if (a === 'make') {
+        b.disabled = true; b.textContent = T.xfMaking;
+        const packed = await XFER.pack(what);
+        try {
+          const code = await XFER.send(packed);
+          view(`<h2>${T.xfYourCode}</h2><div class="cfcode xfcode">${code}</div><p class="m">${T.xfCodeHelp}</p>
+            <div class="btns"><button class="btn primary" data-xf="copy">${T.xfCopy}</button><button class="btn ghost" data-xf="x">${T.close}</button></div>`);
+          $('[data-xf="copy"]', el).onclick = () => copyText(code);
+        } catch (err) { showLong(packed, T.xfOffline); }
+      }
+    });
+    start();
+  });
+}
+/* Backups: one small text file holding everything (the long transfer code). Saved through the share sheet on a phone, as a download on a computer. */
+async function backupSave(done) {
+  const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const text = await XFER.pack('all'), name = `puzzles-backup-${day}.txt`, file = new File([text], name, { type: 'text/plain' });
+  const ok = () => { localStorage.setItem('puzzles.backupAt', JSON.stringify(Date.now())); toast(T.bkSaved); if (done) done(); };
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); ok(); } catch (e) {}
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); ok();
+}
+function backupRestore() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.txt,text/plain';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    let o = null; try { o = await XFER.unpack(await f.text()); } catch (e) {}
+    if (!o) return toast(T.bkBad);
+    bkAsk(o, new Date(f.lastModified || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }));
+  };
+  inp.click();
+}
+/* In-app backups live in IndexedDB, apart from the settings, so restoring one never wipes the list. Newest 30 kept. */
+const bkDB = {
+  open() { return new Promise((res, rej) => { const q = indexedDB.open('puzzles-backups', 1); q.onupgradeneeded = () => q.result.createObjectStore('b', { keyPath: 'at' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async all() { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('b').objectStore('b').getAll(); q.onsuccess = () => res((q.result || []).sort((a, b) => b.at - a.at)); q.onerror = () => res([]); }); } catch (e) { return []; } },
+  async put(v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('b', 'readwrite'); t.objectStore('b').put(v); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+  async del(at) { const db = await this.open(); return new Promise(res => { const t = db.transaction('b', 'readwrite'); t.objectStore('b').delete(at); t.oncomplete = res; t.onerror = res; }); },
+};
+const bkWhen = at => new Date(at).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+async function bkMake() {
+  const hist = store.get('history', []), at = Date.now();
+  await bkDB.put({ at, text: await XFER.pack('all'), games: Array.isArray(hist) ? hist.length : 0 });
+  localStorage.setItem('puzzles.backupAt', JSON.stringify(at));
+  const list = await bkDB.all(); for (const old of list.slice(30)) await bkDB.del(old.at);
+}
+function bkAsk(o, when, after) {
+  sheet(`<h2>${T.bkSure}</h2><p class="m">${fill(T.bkAsk, { d: when })} ${T.xfMusic}</p>
+    <div class="btns"><button class="btn primary" data-bk="yes">${T.bkYes}</button><button class="btn ghost" data-bk="x">${T.cancel}</button></div>`, (el, close) => {
+    $('[data-bk="x"]', el).onclick = close;
+    $('[data-bk="yes"]', el).onclick = () => { XFER.apply(o); localStorage.setItem('puzzles.backupAt', JSON.stringify(after || Date.now())); toast(T.bkDone); setTimeout(() => location.reload(), 700); };
+  });
+}
+SCREENS.backups = scr => {
+  scr.el.innerHTML = `${bar(btnBack)}<div class="scroll"><div class="h1">${T.bkTitle}</div>
+    <div class="btns bkbtns"><button class="btn primary" data-bk="save">${T.bkSave}</button></div>
+    <div class="glabel">${T.bkPrev}</div><div class="group bklist"></div><p class="note bkempty" hidden>${T.bkNone}</p>
+    <div class="glabel">${T.bkFiles}</div><div class="group"><button class="row" data-bk="file"><span class="lab">${T.bkToFile}<small>${T.bkToFileInfo}</small></span>${I.chev}</button><button class="row" data-bk="open"><span class="lab">${T.bkFromFile}</span>${I.chev}</button></div>
+    <p class="note">${T.bkNote}</p></div>`;
+  const list = $('.bklist', scr.el), empty = $('.bkempty', scr.el); let items = [];
+  scr.refresh = async () => {
+    items = await bkDB.all();
+    list.hidden = !items.length; empty.hidden = !!items.length;
+    list.innerHTML = items.map((b, i) => `<button class="row" data-bi="${i}"><span class="lab">${bkWhen(b.at)}<small>${i === 0 ? T.bkLatest + ' · ' : ''}${fill(T.bkGames, { n: b.games })}</small></span>${I.chev}</button>`).join('');
+  };
+  scr.refresh();
+  scr.el.addEventListener('click', async e => {
+    const it = e.target.closest('[data-bi]');
+    if (it) {
+      const b = items[+it.dataset.bi]; if (!b) return; sfx.tap();
+      return sheet(`<h2>${T.bkRestoreTitle}</h2><p class="m">${bkWhen(b.at)} · ${fill(T.bkGames, { n: b.games })}</p>
+        <div class="btns"><button class="btn primary" data-bk="go">${T.bkRestoreTitle}</button><button class="btn outline" data-bk="del">${T.bkDel}</button><button class="btn ghost" data-bk="x">${T.cancel}</button></div>`, (el, close) => {
+        $('[data-bk="x"]', el).onclick = close;
+        $('[data-bk="del"]', el).onclick = async () => { await bkDB.del(b.at); close(); toast(T.bkDeleted); scr.refresh(); };
+        $('[data-bk="go"]', el).onclick = async () => {
+          let o = null; try { o = await XFER.unpack(b.text); } catch (err) {}
+          close(); if (!o) return toast(T.bkBad);
+          setTimeout(() => bkAsk(o, bkWhen(b.at), b.at), 320);
+        };
+      });
+    }
+    const a = e.target.closest('[data-bk]'); if (!a) return; sfx.tap();
+    if (a.dataset.bk === 'save') { a.disabled = true; try { await bkMake(); toast(T.bkSaved); } catch (err) { toast(T.bkFail); } a.disabled = false; scr.refresh(); }
+    if (a.dataset.bk === 'file') backupSave();
+    if (a.dataset.bk === 'open') backupRestore();
+  });
+};
 SCREENS.settings = scr => {
   const sw = (k, label, info) => `<label class="row"><span class="lab">${label}${info ? `<small>${info}</small>` : ''}</span><input type="checkbox" class="sw" id="sw-${k}" data-k="${k}"></label>`;
   const dRow = g => `<div class="glabel">${GAMES[g].name}</div><div class="group"><button class="row" data-d="${g}"><span class="lab">${T.difficultyTitle}</span><span class="val" data-dv="${g}"></span>${I.chev}</button>${g === 'mines' ? sw('allow5050', T.allow5050, T.allow5050Info) + sw('mineAnim', T.mineAnim, T.mineAnimInfo) + sw('mineHold', T.mineHold, T.mineHoldInfo) : ''}${COLOR_GAMES[g] ? `<button class="row" data-cols="${g}"><span class="lab">${T.coloursTitle}</span><span class="val scols" data-cv="${g}"></span>${I.chev}</button>` : ''}${g === 'sudoku' ? sw('pencilHl', T.pencilHl, T.pencilHlInfo) : ''}${g === 'kings' ? sw('autoDot', T.autoDot, T.autoDotInfo) + sw('kingsSwipe', T.kingsSwipe, T.kingsSwipeInfo) + sw('livesKings', T.lives, T.livesInfo) : ''}${g === 'sets' ? sw('livesSets', T.lives, T.livesInfo) : ''}${g === 'chess' ? `<button class="row" data-pcs><span class="lab">${T.chPieces}</span><span class="val" id="pcsVal"></span>${I.chev}</button><button class="row" data-ckrow><span class="lab">${T.ckTitle}</span><span class="val" id="ckVal"></span>${I.chev}</button>` + sw('chess960', T.c960, T.c960Info) + sw('chessUndo', T.chUndo, T.chUndoInfo) + sw('chessTurn', T.chTurn, T.chTurnInfo) + sw('chessPremove', T.chPre, T.chPreInfo) + sw('chessPzWhy', T.pzWhySet, T.pzWhySetInfo)  + `<button class="row" data-pztext><span class="lab">${T.pzEnds}<small>${T.pzEndsInfo}</small></span><span class="val" id="pzTextVal"></span>${I.chev}</button>` + sw('chessEasy', T.chEasy, T.chEasyInfo) : ''}</div>`;
@@ -1726,7 +1974,8 @@ SCREENS.settings = scr => {
     <div class="glabel">${T.dailys}</div><div class="group"><button class="row" data-dlv><span class="lab">${T.dailyLevelRow}</span><span class="val" id="dlvVal"></span>${I.chev}</button></div>
     ${lbOn() ? `<div class="glabel">${T.leaderboard}</div><div class="group"><button class="row" data-name><span class="lab">${T.lbNameRow}</span><span class="val" id="nameVal"></span>${I.chev}</button></div>` : ''}
     ${['sudoku', 'kings', 'mines', 'atoms', 'towers', 'sets', 'chess'].map(dRow).join('')}
-    <p class="note">${T.savedNote}</p></div>`;
+    <div class="glabel">${T.xfGroup}</div><div class="group"><button class="row" data-bks><span class="lab">${T.bkTitle}</span><span class="val" id="bkVal"></span>${I.chev}</button><button class="row" data-xfer><span class="lab">${T.xfTitle}</span>${I.chev}</button></div>
+    <p class="note">${T.savedNote}</p><p class="note keysnote">${T.keysNote}</p><p class="note appver">${fill(T.verLabel, { v: APP_VERSION.replace('puzzles-', '') })}</p></div>`;
   $$('.group', scr.el).forEach(g => [...g.children].filter(c => c.tagName === 'BUTTON').reverse().forEach(c => g.prepend(c)));
   scr.refresh = () => {
     $('#themeVal', scr.el).textContent = S.theme === 'love' ? T.loveName : S.theme === 'custom' ? T.customTheme : `${S.theme === 'dark' ? T.dark : T.light} · ${S.accent === 'custom' ? T.customAccent : T.accents[S.accent]}`;
@@ -1739,6 +1988,7 @@ SCREENS.settings = scr => {
     const ckv = $('#ckVal', scr.el); if (ckv) ckv.textContent = clockName(S.chessClock);
     const pzv = $('#pzTextVal', scr.el); if (pzv) pzv.textContent = T.pzModes[pzMode()][0];
     $('#dlvVal', scr.el).textContent = S.dailyLevel ? DLABEL[S.dailyLevel] : T.noPref;
+    { const at = store.get('backupAt', 0); $('#bkVal', scr.el).textContent = at ? new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : T.bkNever; }
     $('#musVal', scr.el).textContent = S.musicOwn && S.musicName ? S.musicName : T.musicTune;
     $$('[data-cv]', scr.el).forEach(v => v.innerHTML = range(Math.min(4, COLOR_GAMES[v.dataset.cv].n)).map(i => `<i style="background:${gameColour(v.dataset.cv, i)}"></i>`).join(''));
   };
@@ -1759,6 +2009,8 @@ SCREENS.settings = scr => {
     if (e.target.closest('[data-ckrow]')) clockSheet(scr.refresh);
     if (e.target.closest('[data-pztext]')) pzTextSheet(scr.refresh);
     if (e.target.closest('[data-mus]')) musicSheet(scr.refresh);
+    if (e.target.closest('[data-xfer]')) xferSheet();
+    if (e.target.closest('[data-bks]')) push('backups');
     const hs = e.target.closest('[data-hs]'); if (hs) pickOne(T[hs.dataset.hs + 'Row'], T.homeHelp, HOME_SIZES, hs.dataset.hs, scr.refresh);
     const cg = e.target.closest('[data-cols]'); if (cg) push('colours', { game: cg.dataset.cols });
   });
@@ -1982,7 +2234,7 @@ function fitBoard(wrap, el, aspect, scale) {
   ro.observe(wrap); return { ro, refit };
 }
 SCREENS.game = scr => {
-  const { game, variant, daily } = scr.params;
+  const { game, variant, daily } = scr.params; scr.el.dataset.g = game;
   let imported = scr.params.imported;
   scr.el.innerHTML = `<header class="gbar"><div class="grp" style="display:flex">
       <button class="ib" data-nav="back" aria-label="Back to start screen">${I.back}</button>
@@ -4128,7 +4380,7 @@ const chApi = (path, opt = {}) => fetch(lbApi(path), Object.assign({}, opt, { he
 async function chGet(code) {
   const r = await chApi(`chess_games?code=eq.${code}&select=code,host,host_col,guest,moves`);
   if (!r.ok) { const e = new Error(r.status); e.status = r.status; throw e; }
-  return (await r.json())[0] || null;
+  const g = (await r.json())[0] || null; return g && g.host === 'move' ? null : g;
 }
 const newGameCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return range(6).map(() => A[Math.floor(Math.random() * A.length)]).join(''); };
 const gameLink = code => location.href.split('#')[0].split('?')[0] + '#chess=' + code;
