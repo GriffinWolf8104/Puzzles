@@ -493,7 +493,7 @@ button.tb:active{transform:scale(.92)}
   .landing{padding-inline:max(28px,calc(50% - 280px))}
   .gbar{padding-inline:max(10px,calc(50% - 560px))}
   .gmain{flex-direction:row;align-items:center;justify-content:center;gap:44px;padding:0 max(24px,calc(50% - 620px)) 8px}
-  .bwrap{align-self:stretch;flex:0 1 calc(100vh - 150px)}
+  .bwrap{align-self:stretch;flex:0 1 calc(var(--ah,100vh) - 150px)}
   .gextra{flex:0 0 auto;min-width:220px;max-width:400px}
   .gtitle{font-size:16px}
   .screen[data-g="sets"] .gmain{flex-direction:column;gap:14px}.screen[data-g="sets"] .bwrap{flex:1;align-self:center;width:100%}.screen[data-g="sets"] .gextra{max-width:none;width:min(560px,100%)}
@@ -501,6 +501,22 @@ button.tb:active{transform:scale(.92)}
   .hintcard{left:calc(50% - 300px);right:auto;width:600px}
   .sheet{left:calc(50% - 280px);right:auto;width:560px}
   .keysnote{display:block}
+  /* game screen: board in the middle, everything you press in a column to its right */
+  .screen[data-s="game"]{display:grid;grid-template-columns:1fr minmax(0,min(calc(var(--ah,100vh) - 150px),calc(100% - 520px))) minmax(240px,360px) 1fr;grid-template-rows:auto auto 1fr auto auto 1fr;column-gap:40px}
+  .screen[data-s="game"] .gbar,.screen[data-s="game"] .gtitle{grid-column:1/-1}
+  .screen[data-s="game"] .gmain{display:contents}
+  .screen[data-s="game"] .bwrap{grid-column:2;grid-row:3/7;min-width:0;padding-bottom:8px}
+  .screen[data-s="game"] .gextra{grid-column:3;grid-row:4;width:auto;min-width:0;max-width:none;padding-bottom:18px}
+  .screen[data-s="game"] .gfoot{grid-column:3;grid-row:5;justify-content:center;gap:14px;flex-wrap:wrap;padding:0;min-height:0}
+  .screen[data-s="game"] .tbtn,.screen[data-s="game"] .cfres{background:var(--surface);padding:11px 18px;border-radius:99px}
+  .screen[data-g="sets"]{display:flex}.screen[data-g="sets"] .gmain{display:flex}.screen[data-g="sets"] .gfoot{padding:8px 14px;justify-content:space-between}.screen[data-g="sets"] .tbtn{background:none}
+  /* chess review: board on the left, summary, moves and buttons on the right (chrv-side) */
+  .screen[data-s="chessreview"]{padding-inline:max(0px,calc(50% - 640px))}
+  .chrv{display:grid;grid-template-columns:auto minmax(300px,380px);grid-template-rows:repeat(7,auto) 1fr;column-gap:36px;align-content:stretch;justify-content:center;overflow:hidden}
+  .chrv>*{grid-column:2}
+  .chrv>.chrvb{grid-column:1;grid-row:1/-1;align-self:center}
+  .chrv>.chrvlist{overflow-y:auto;min-height:0}
+  .chrv .chrvnav{justify-content:flex-start}
 }
 .chrvinfo{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14.5px;padding:6px 2px}
 .chrvinfo .m{color:var(--muted)}
@@ -595,6 +611,16 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i 
 const range = n => [...Array(n).keys()];
 const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const app = $('#app'), screensEl = $('#screens');
+// Desktop: the layout is drawn for about 1000 x 760 and zoomed up to fill bigger windows (never down, at most 2x)
+let uiZoom = 1;
+const wideMQ = matchMedia('(min-width:900px) and (min-height:560px)');
+function fitZoom() {
+  const z = wideMQ.matches ? Math.max(1, Math.min(2, innerWidth / 1000, innerHeight / 760)) : 1;
+  uiZoom = Math.round(z * 100) / 100;
+  app.style.zoom = uiZoom === 1 ? '' : uiZoom;
+  app.style.setProperty('--ah', (innerHeight / uiZoom) + 'px');
+}
+fitZoom(); addEventListener('resize', fitZoom);
 
 /* ---------- IMAGES ----------
    To use your own picture for a game, put the image file (png, jpg, svg or webp) in the same
@@ -615,7 +641,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const APP_VERSION = 'puzzles-62';
+const APP_VERSION = 'puzzles-63';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
@@ -2819,7 +2845,7 @@ function chessInput(board, canMove, getState, getCol, onMove, redraw, canPre) {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.on && Math.hypot(dx, dy) < 6) return;
-    drag.on = true; drag.pc.classList.add('drag'); drag.pc.style.transform = `translate(${dx}px,${dy}px) scale(1.15)`;
+    drag.on = true; drag.pc.classList.add('drag'); drag.pc.style.transform = `translate(${dx / uiZoom}px,${dy / uiZoom}px) scale(1.15)`;
   });
   const up = e => {
     if (!drag) return; const d = drag; drag = null;
@@ -4366,7 +4392,10 @@ SCREENS.chessreview = scr => {
     const j = e.target.closest('[data-j]'); if (j) { at = +j.dataset.j + 1; better = false; sfx.soft(); draw(); }
   });
   scr.destroy = () => { dead = true; };
-  requestAnimationFrame(() => { const fitR = () => { const w = Math.min(bw.clientWidth - 18, 520); board.style.width = board.style.height = w + 'px'; }; fitR(); });
+  requestAnimationFrame(() => {
+    const fitR = () => { if (!scr.el.isConnected) return removeEventListener('resize', fitR); const w = wideMQ.matches ? Math.floor(Math.min(innerWidth / uiZoom - 520, innerHeight / uiZoom - 110)) : Math.min(bw.clientWidth - 18, 520); board.style.width = board.style.height = w + 'px'; };
+    fitR(); addEventListener('resize', fitR);
+  });
 };
 const CHI = {
   first: '<svg viewBox="0 0 24 24"><path d="M17 5l-7 7 7 7M7 5v14"/></svg>',
