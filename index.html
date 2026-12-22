@@ -507,6 +507,14 @@ button.tb:active{transform:scale(.92)}
   .hintcard{left:calc(50% - 300px);right:auto;width:600px}
   .sheet{left:calc(50% - 280px);right:auto;width:560px}
   .keysnote{display:block}
+  /* desk-dialog */
+  .sheet{top:50%;bottom:auto;left:50%;right:auto;width:min(540px,calc(100% - 48px));max-height:86%;border-radius:22px;padding:26px 30px 24px;transform:translate(-50%,-46%) scale(.97);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s;box-shadow:0 24px 70px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+  .sheetRoot.open .sheet{transform:translate(-50%,-50%);opacity:1}
+  .sheet .grab{display:none}
+  .sheet h2{font-size:24px}
+  .sheet .btns{flex-direction:row-reverse;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .sheet .btns>.btn{flex:1 1 140px;width:auto;height:48px;font-size:16px !important;border-radius:14px}
+  .sheet .btns>.btn.ghost{flex:0 1 auto;padding:0 18px}
   /* game screen: board in the middle, everything you press in a column to its right */
   .screen[data-s="game"]{display:grid;grid-template-columns:1fr minmax(0,min(calc(var(--ah,100vh) - 150px),calc(100% - 520px))) minmax(240px,360px) 1fr;grid-template-rows:auto auto 1fr auto auto 1fr;column-gap:40px}
   .screen[data-s="game"] .gbar,.screen[data-s="game"] .gtitle{grid-column:1/-1}
@@ -659,7 +667,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const APP_VERSION = 'puzzles-70';
+const APP_VERSION = 'puzzles-71';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
