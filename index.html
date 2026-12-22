@@ -516,12 +516,12 @@ button.tb:active{transform:scale(.92)}
   .screen[data-s="game"] .gfoot{grid-column:3;grid-row:5;justify-content:center;gap:14px;flex-wrap:wrap;padding:0;min-height:0}
   .screen[data-s="game"]:not([data-g="sets"]){grid-template-rows:auto auto 1fr auto;--sw:clamp(190px,21%,300px);grid-template-columns:1fr var(--sw) minmax(0,min(calc(var(--ah,100vh) - 150px),calc(100% - 2 * var(--sw) - 100px))) var(--sw) 1fr;column-gap:24px}   /* hint-bottom; board in the middle of the window */
   .screen[data-s="game"]:not([data-g="sets"]) .bwrap{grid-column:3;grid-row:3/5;place-items:center}
-  .screen[data-s="game"]:not([data-g="sets"]) .gextra,.screen[data-s="game"]:not([data-g="sets"]) .gfoot{grid-column:4}
+  .screen[data-s="game"]:not([data-g="sets"]) .gextra,.screen[data-s="game"]:not([data-g="sets"]) .gfoot{grid-column:4;transform:translateX(calc(-1 * var(--bxgap,0px)))}
   .screen[data-s="game"]:not([data-g="sets"]) .bwrap.zoom{place-items:normal}
   .screen[data-s="game"]:not([data-g="sets"]) .gextra{grid-row:3;align-self:center;padding:0 0 12px}
   .screen[data-s="game"]:not([data-g="sets"]) .gfoot{grid-row:4;align-self:end;padding-bottom:calc(8px + var(--bgap,0px))}
   .screen[data-s="game"]:not([data-g="sets"]) .gfoot{flex-direction:column;align-items:center;gap:12px}   /* side-stack */
-  .screen[data-s="game"]:not([data-g="sets"]) .gfr{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .screen[data-s="game"]:not([data-g="sets"]) .gfr{display:flex;flex-direction:column;align-items:center;gap:12px;align-self:stretch}
   .screen[data-s="game"]:not([data-g="sets"]) .tbtn,.screen[data-s="game"] .gextra .cfres{width:min(230px,100%) !important;height:54px !important;justify-content:center;font-size:17px !important;font-weight:650;border-radius:16px;color:var(--text)}
   .screen[data-s="game"] .gextra .cfbar{flex-direction:column;gap:12px}
   .screen[data-s="game"] .gextra .cfbar{justify-content:center;flex-wrap:wrap;padding:0}   /* side-centred */
@@ -659,7 +659,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const APP_VERSION = 'puzzles-69';
+const APP_VERSION = 'puzzles-70';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
@@ -2283,7 +2283,7 @@ function fitBoard(wrap, el, aspect, scale) {
     let bw = w, bh = w / aspect; if (bh > h) { bh = h; bw = h * aspect; }
     const s = scale ? scale() : 1;
     el.style.width = Math.floor(bw * s) + 'px'; el.style.height = Math.floor(bh * s) + 'px';
-    const sc = wrap.closest('.screen'); if (sc) sc.style.setProperty('--bgap', Math.max(0, Math.floor((h - bh * s) / 2)) + 'px');   // desktop: lines the bottom buttons up with the board
+    const sc = wrap.closest('.screen'); if (sc) sc.style.setProperty('--bgap', Math.max(0, Math.floor((h - bh * s) / 2)) + 'px'); sc.style.setProperty('--bxgap', Math.max(0, Math.floor((w - bw * s) / 2)) + 'px');   // desktop: lines the bottom buttons up with the board
   };
   const ro = new ResizeObserver(refit);
   ro.observe(wrap); return { ro, refit };
