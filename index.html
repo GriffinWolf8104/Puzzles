@@ -489,7 +489,13 @@ button.tb:active{transform:scale(.92)}
   .app{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;--top:12px;--bot:12px}
   .app::before,.app::after,.sb{display:none}
   .screen:not([data-s="game"]){padding-inline:max(8px,calc(50% - 760px))}
-  .tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,230px))}
+  .screen[data-s="home"]{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:0}
+  .screen[data-s="home"]>*{grid-column:1/-1}
+  .screen[data-s="home"]>.dbanner:not([hidden]){grid-column:1}.screen[data-s="home"]>.dbanner:not([hidden])+.resume{grid-column:2;margin-left:0}
+  .screen[data-s="home"]>.dbanner:has(+ .resume[hidden]){grid-column:1/-1}
+  .screen[data-s="home"]>.dbanner,.screen[data-s="home"]>.resume{margin-bottom:14px}
+  .screen .scroll .chwide{--th:min(230px,calc((100cqw - 60px) / 2));max-width:520px}
   .landing{padding-inline:max(28px,calc(50% - 280px))}
   .gbar{padding-inline:max(10px,calc(50% - 560px))}
   .gmain{flex-direction:row;align-items:center;justify-content:center;gap:44px;padding:0 max(24px,calc(50% - 620px)) 8px}
@@ -508,6 +514,8 @@ button.tb:active{transform:scale(.92)}
   .screen[data-s="game"] .bwrap{grid-column:2;grid-row:3/7;min-width:0;padding-bottom:8px}
   .screen[data-s="game"] .gextra{grid-column:3;grid-row:4;width:auto;min-width:0;max-width:none;padding-bottom:18px}
   .screen[data-s="game"] .gfoot{grid-column:3;grid-row:5;justify-content:center;gap:14px;flex-wrap:wrap;padding:0;min-height:0}
+  .screen[data-s="game"] .gextra .cfbar{justify-content:center;flex-wrap:wrap;padding:0}   /* side-centred */
+  .screen[data-g="sets"] .gfoot{width:min(560px,100%);margin:0 auto}
   .screen[data-s="game"] .tbtn,.screen[data-s="game"] .cfres{background:var(--surface);padding:11px 18px;border-radius:99px}
   .screen[data-g="sets"]{display:flex}.screen[data-g="sets"] .gmain{display:flex}.screen[data-g="sets"] .gfoot{padding:8px 14px;justify-content:space-between}.screen[data-g="sets"] .tbtn{background:none}
   /* chess review: board on the left, summary, moves and buttons on the right (chrv-side) */
@@ -641,7 +649,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const APP_VERSION = 'puzzles-64';
+const APP_VERSION = 'puzzles-66';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
@@ -1270,10 +1278,13 @@ SCREENS.home = scr => {
   sDaily.onclick = () => openDailys();
   const pager = $('.pager', scr.el), dots = $$('.dots i', scr.el);
   const homeCols = () => {
-    if (!wideMQ.matches) { tiles.style.gridTemplateColumns = ''; return; }
-    const n = tiles.children.length || 7, W = tiles.clientWidth - 44, H = pager.clientHeight - 30; let c = n;
-    for (let rows = Math.ceil(n / 3); rows >= 1; rows--) { const k = Math.ceil(n / rows), w = (W - 16 * (k - 1)) / k; if (rows * (w + 48) + (rows - 1) * 20 <= H) { c = k; break; } }   // even rows only (7 tiles: 3, 4 or 7 across)
-    tiles.style.gridTemplateColumns = `repeat(${c},1fr)`;
+    if (!wideMQ.matches) { tiles.style.gridTemplateColumns = ''; tiles.style.justifyContent = ''; return; }
+    const n = tiles.children.length || 7, W = tiles.clientWidth - 44, H = pager.clientHeight - 32; let best = null;
+    for (let rows = 1; rows <= Math.ceil(n / 3); rows++) {   // tile-best
+      const k = Math.ceil(n / rows), w = Math.min((W - 16 * (k - 1)) / k, (H - 20 * (rows - 1)) / rows - 50);
+      if (!best || w > best.w + 4) best = { k, w };
+    }
+    tiles.style.gridTemplateColumns = `repeat(${best.k},${Math.max(120, Math.floor(best.w))}px)`; tiles.style.justifyContent = 'center';
   };
   if (window.ResizeObserver) new ResizeObserver(homeCols).observe(pager);
   pager.addEventListener('scroll', () => { const p = Math.round(pager.scrollLeft / pager.clientWidth); dots.forEach((d, i) => d.classList.toggle('on', i === p)); });
@@ -5331,7 +5342,7 @@ ENGINES.mines = ctx => {
     if (boom >= 0) { ctx.lose(); ENGINE_CTX_LOSE(T.mineHit); return; }
     if (placed && range(N).every(i => mine[i] || open[i])) { done = true; range(N).forEach(i => { if (mine[i]) flag[i] = true; }); render(); ctx.win(); }
   }
-  function act(i, other) {   // other: a long press, which does the opposite of the chosen tool
+  function act(i, other, force) {   // other: a long press, which does the opposite of the chosen tool; force: 'flag' from a right click
     if (done || boom >= 0) return;
     if (open[i]) {
       const n = count(i), around = nb8(i);
@@ -5339,7 +5350,7 @@ ENGINES.mines = ctx => {
       const todo = around.filter(j => !open[j] && !flag[j]); if (!todo.length) return;
       snap(); todo.forEach(j => dig(j)); sfx.tap(); after(); return;
     }
-    const m = other ? (mode === 'flag' ? 'dig' : 'flag') : mode;
+    const m = force || (other ? (mode === 'flag' ? 'dig' : 'flag') : mode);
     if (m === 'flag') { snap(); flag[i] = !flag[i]; sfx.soft(); render(); return; }
     if (flag[i]) return;
     snap(); if (!placed) place(i); dig(i); if (boom < 0) sfx.tap(); after();
@@ -5347,6 +5358,7 @@ ENGINES.mines = ctx => {
   let pressT = null, longFired = false;
   grid.addEventListener('pointerdown', e => {
     const c = e.target.closest('.mc'); if (!c) return; longFired = false;
+    if (e.button === 2) { e.preventDefault(); const i = +c.dataset.i; if (!open[i]) act(i, false, 'flag'); return; }
     if (!S.mineHold) return;
     pressT = setTimeout(() => { longFired = true; const i = +c.dataset.i; if (!open[i]) { navigator.vibrate && navigator.vibrate(12); act(i, true); } }, 420);
   });
