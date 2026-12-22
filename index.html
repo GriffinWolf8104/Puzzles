@@ -488,8 +488,8 @@ button.tb:active{transform:scale(.92)}
   #stage{gap:0}.caption{display:none}
   .app{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;--top:12px;--bot:12px}
   .app::before,.app::after,.sb{display:none}
-  .screen:not([data-s="game"]){padding-inline:max(0px,calc(50% - 430px))}
-  .tiles{grid-template-columns:repeat(4,1fr)}
+  .screen:not([data-s="game"]){padding-inline:max(8px,calc(50% - 760px))}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
   .landing{padding-inline:max(28px,calc(50% - 280px))}
   .gbar{padding-inline:max(10px,calc(50% - 560px))}
   .gmain{flex-direction:row;align-items:center;justify-content:center;gap:44px;padding:0 max(24px,calc(50% - 620px)) 8px}
@@ -641,7 +641,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('puzzles.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('puzzles.' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const APP_VERSION = 'puzzles-63';
+const APP_VERSION = 'puzzles-64';
 const DEF = { allow5050: true, mineCustom: { C: 12, R: 16, M: 40 }, theme: 'dark', accent: 'purple', music: false, musicOwn: false, musicName: '', sfx: true, timer: true, markWrong: true, mineAnim: true, livesKings: false, autoDot: true, kingsSwipe: true, pencilHl: true, mineHold: true, order: ['atoms', 'sudoku', 'mines', 'kings', 'towers', 'sets', 'chess'], chessSet: 'normal', chessUndo: true, chessTurn: false, chessEasy: false, chessPremove: true, chessPzWhy: true, chessPzEnds: true, chessPzText: 'ends', chess960: false, chessClock: '', chessSide: 'r', homeDaily: 'big', homeCont: 'big', swipeBack: false, pip: '', livesSets: false, colors: {}, accentHex: '#8b5cf6', customTheme: { bg: '#18222b', surface: '#22303b', text: '#eef3f6', acc: '#5fb3a1' }, dailyLevel: '', setCols: [0, 1, 2], diff: { sudoku: 'normal', kings: 'normal', mines: 'normal', atoms: 'normal', towers: 'normal', sets: 'normal', chess: 'c400' } };
 const saved = store.get('settings', {});
 const S = Object.assign({}, DEF, saved, { diff: Object.assign({}, DEF.diff, saved.diff || {}) });
@@ -1269,6 +1269,13 @@ SCREENS.home = scr => {
   const tiles = $('.tiles', scr.el), sDaily = $('[data-sd]', scr.el), sCont = $('[data-sc]', scr.el);
   sDaily.onclick = () => openDailys();
   const pager = $('.pager', scr.el), dots = $$('.dots i', scr.el);
+  const homeCols = () => {
+    if (!wideMQ.matches) { tiles.style.gridTemplateColumns = ''; return; }
+    const n = tiles.children.length || 7, W = tiles.clientWidth - 44, H = pager.clientHeight - 30; let c = n;
+    for (let rows = Math.ceil(n / 3); rows >= 1; rows--) { const k = Math.ceil(n / rows), w = (W - 16 * (k - 1)) / k; if (rows * (w + 48) + (rows - 1) * 20 <= H) { c = k; break; } }   // even rows only (7 tiles: 3, 4 or 7 across)
+    tiles.style.gridTemplateColumns = `repeat(${c},1fr)`;
+  };
+  if (window.ResizeObserver) new ResizeObserver(homeCols).observe(pager);
   pager.addEventListener('scroll', () => { const p = Math.round(pager.scrollLeft / pager.clientWidth); dots.forEach((d, i) => d.classList.toggle('on', i === p)); });
   dots.forEach((d, i) => d.onclick = () => pager.scrollTo({ left: i * pager.clientWidth, behavior: 'smooth' }));
   const res = $('.resume', scr.el), dban = $('.dbanner', scr.el);
